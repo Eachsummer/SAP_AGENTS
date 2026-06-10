@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SAP Agent Platform Prototype</title>
+    <link rel="icon" href="../../../pic_src/icons8-sap-48.png" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar" aria-label="SAP Agent Platform header">
+        <div class="brand">
+          <img class="brand-logo" src="../../../pic_src/icons8-sap-48.png" alt="SAP" />
+          <div>
+            <strong>SAP Agent Platform</strong>
+            <span>统一运行 SAP 业务 Agent 的企业工作台</span>
+          </div>
+        </div>
+        <nav class="topnav" aria-label="Primary">
+          <a href="#workbench">工作台</a>
+          <a href="#agents">Agent 应用</a>
+          <a href="#processes">流程</a>
+          <a href="#checkpoint">确认</a>
+        </nav>
+        <div class="user-tools" aria-label="User tools">
+          <button class="icon-button has-alert" type="button" aria-label="通知">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+              <path d="M13.7 21a2 2 0 0 1-3.4 0" />
+            </svg>
+            <span class="alert-count">6</span>
+          </button>
+          <button class="icon-button" type="button" aria-label="帮助">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M9.7 9a2.4 2.4 0 0 1 4.6 1c0 1.7-2.3 2-2.3 3.6" />
+              <path d="M12 17h.01" />
+            </svg>
+          </button>
+          <button class="icon-button" type="button" aria-label="语言">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M3 12h18" />
+              <path d="M12 3c2.3 2.5 3.4 5.5 3.4 9S14.3 18.5 12 21" />
+              <path d="M12 3c-2.3 2.5-3.4 5.5-3.4 9s1.1 6.5 3.4 9" />
+            </svg>
+          </button>
+          <span class="user-divider"></span>
+          <button class="user-menu" type="button" aria-label="用户菜单">
+            <span class="avatar">LW</span>
+            <span class="user-name">林文武</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <section class="hero-grid" id="workbench">
+        <aside class="agent-rail" id="agents" aria-label="Agent catalog">
+          <div class="section-heading">
+            <span>Agent Catalog</span>
+            <button type="button">全部</button>
+          </div>
+          <article class="agent-card active">
+            <div class="agent-icon coral">PF</div>
+            <div>
+              <h2>SAP ProcureFlow Agent</h2>
+              <p>采购申请到付款建议，当前第一个平台应用。</p>
+              <code>agentKey: procure-flow</code>
+            </div>
+          </article>
+          <article class="agent-card">
+            <div class="agent-icon green">IM</div>
+            <div>
+              <h2>Inventory Agent</h2>
+              <p>库存查询、批次检查、库存移动建议。</p>
+              <code>agentKey: inventory</code>
+            </div>
+          </article>
+          <article class="agent-card">
+            <div class="agent-icon amber">FI</div>
+            <div>
+              <h2>Finance Agent</h2>
+              <p>AP 状态、清账建议、月结检查。</p>
+              <code>agentKey: finance</code>
+            </div>
+          </article>
+          <article class="agent-card">
+            <div class="agent-icon blue">MD</div>
+            <div>
+              <h2>Master Data Agent</h2>
+              <p>供应商、物料和组织数据维护草稿。</p>
+              <code>agentKey: master-data</code>
+            </div>
+          </article>
+        </aside>
+
+        <section class="main-workbench" aria-label="Unified process workbench">
+          <div class="hero-copy">
+            <div>
+              <h1>统一 SAP 业务 Agent 工作台</h1>
+              <p>
+                平台负责流程、确认、审计和 SAP Tool 调度；业务 Agent 只定义阶段、字段和动作。
+              </p>
+            </div>
+            <button class="primary-action" type="button">创建 Agent Process</button>
+          </div>
+
+          <div class="metric-row" aria-label="Platform metrics">
+            <div class="metric-card">
+              <span>运行中流程</span>
+              <strong>18</strong>
+              <small>/agent-processes</small>
+            </div>
+            <div class="metric-card">
+              <span>等待确认</span>
+              <strong>5</strong>
+              <small>GR / IV / Payment</small>
+            </div>
+            <div class="metric-card">
+              <span>SAP 连接</span>
+              <strong>DEV OK</strong>
+              <small>/sap/bc/soap/rfc</small>
+            </div>
+          </div>
+
+          <section class="process-table" id="processes" aria-label="Unified agent process list">
+            <div class="table-heading">
+              <h2>统一流程队列</h2>
+              <div class="filters" aria-label="Process filters">
+                <button class="selected" type="button">全部</button>
+                <button type="button">需确认</button>
+                <button type="button">高风险</button>
+              </div>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>流程</th>
+                  <th>Agent</th>
+                  <th>阶段</th>
+                  <th>状态</th>
+                  <th>风险</th>
+                  <th>责任人</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>PF-DEMO-20260604</td>
+                  <td>procure-flow</td>
+                  <td>GR</td>
+                  <td><span class="badge warning">WaitingUser</span></td>
+                  <td>high</td>
+                  <td>林文武</td>
+                </tr>
+                <tr>
+                  <td>PF-DEV-IV-002</td>
+                  <td>procure-flow</td>
+                  <td>IV</td>
+                  <td><span class="badge warning">WaitingUser</span></td>
+                  <td>high</td>
+                  <td>王敏</td>
+                </tr>
+                <tr>
+                  <td>IM-DEV-0008</td>
+                  <td>inventory</td>
+                  <td>STOCK_CHECK</td>
+                  <td><span class="badge success">Done</span></td>
+                  <td>low</td>
+                  <td>赵晨</td>
+                </tr>
+                <tr>
+                  <td>FI-DEV-0011</td>
+                  <td>finance</td>
+                  <td>AP_REVIEW</td>
+                  <td><span class="badge running">Checking</span></td>
+                  <td>medium</td>
+                  <td>陈琳</td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+
+          <section class="procure-detail" aria-label="ProcureFlow application detail">
+            <div>
+              <span class="eyebrow">第一个业务应用</span>
+              <h2>SAP ProcureFlow Agent</h2>
+              <p>PR → PO → GR → IV → Payment proposal/status。付款阶段只做建议和状态跟踪。</p>
+            </div>
+            <div class="stage-strip" aria-label="ProcureFlow stages">
+              <span class="done">PR</span>
+              <span class="done">PO</span>
+              <span class="active">GR</span>
+              <span>IV</span>
+              <span>PAYMENT</span>
+            </div>
+          </section>
+        </section>
+
+        <aside class="checkpoint-panel" id="checkpoint" aria-label="Human checkpoint and execution console">
+          <div class="section-heading">
+            <span>Human Checkpoint</span>
+            <button type="button">审计</button>
+          </div>
+          <article class="checkpoint-card">
+            <span class="badge warning">WaitingUser</span>
+            <h2>收货过账需要确认</h2>
+            <p>GR 会影响库存数量和物料凭证，平台要求用户确认后才允许 Tool 执行。</p>
+            <dl>
+              <div>
+                <dt>Agent</dt>
+                <dd>SAP ProcureFlow Agent</dd>
+              </div>
+              <div>
+                <dt>Tool</dt>
+                <dd>post_goods_receipt</dd>
+              </div>
+              <div>
+                <dt>Preview</dt>
+                <dd>PO 4500001234 · HT-1000 · 5 EA</dd>
+              </div>
+            </dl>
+            <div class="action-row">
+              <button class="primary-action" type="button">确认执行</button>
+              <button class="secondary-action" type="button">返回修改</button>
+            </div>
+          </article>
+
+          <section class="console" aria-label="SAP execution console">
+            <div class="console-heading">
+              <span>SAP Execution Console</span>
+              <small>DEV · client 800</small>
+            </div>
+            <code>POST /agent-processes/PF-DEMO-20260604/confirm</code>
+            <code>agentKey = "procure-flow"</code>
+            <code>tool = "post_goods_receipt"</code>
+            <code>/sap/bc/soap/rfc → BAPI_GOODSMVT_CREATE</code>
+            <code>RETURN waiting for user confirmation</code>
+          </section>
+        </aside>
+      </section>
+
+      <section class="prototype-gallery" aria-label="Generated platform prototype references">
+        <div class="section-heading">
+          <span>平台原型图参考</span>
+          <a href="./README.md">查看 prompt 记录</a>
+        </div>
+        <div class="gallery-grid">
+          <figure>
+            <img src="./00-platform-workbench.png" alt="SAP Agent Platform workbench prototype" />
+            <figcaption>Platform Workbench</figcaption>
+          </figure>
+          <figure>
+            <img src="./01-agent-catalog.png" alt="SAP Agent catalog prototype" />
+            <figcaption>Agent Catalog</figcaption>
+          </figure>
+          <figure>
+            <img src="./02-unified-process-list.png" alt="Unified agent process list prototype" />
+            <figcaption>Unified Process List</figcaption>
+          </figure>
+          <figure>
+            <img src="./03-procure-flow-app-detail.png" alt="ProcureFlow app detail prototype" />
+            <figcaption>ProcureFlow App</figcaption>
+          </figure>
+          <figure>
+            <img src="./04-cross-agent-human-checkpoint.png" alt="Cross-agent human checkpoint prototype" />
+            <figcaption>Human Checkpoint</figcaption>
+          </figure>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

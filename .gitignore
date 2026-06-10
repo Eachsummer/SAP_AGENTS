@@ -1,0 +1,22 @@
+node_modules/
+**/node_modules/
+.next/
+**/.next/
+dist/
+**/dist/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+.DS_Store
+.qa-*.png
+
+# Playwright and QA artifacts
+.playwright-cli/
+playwright-report/
+test-results/
+
+# HyperFrames generated artifacts
+docs/frontend/videos/**/renders/
+docs/frontend/videos/**/.thumbnails/
+docs/frontend/videos/**/.hyperframes/

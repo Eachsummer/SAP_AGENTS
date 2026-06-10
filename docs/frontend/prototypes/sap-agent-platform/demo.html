@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SAP Agent Platform Interactive Demo</title>
+    <link rel="icon" href="../../../pic_src/icons8-sap-48.png" />
+    <link rel="stylesheet" href="./demo.css" />
+  </head>
+  <body>
+    <div class="demo-shell">
+      <header class="topbar" aria-label="SAP Agent Platform navigation">
+        <button class="brand" type="button" data-view="workbench" aria-label="返回平台工作台">
+          <img class="brand-logo" src="../../../pic_src/icons8-sap-48.png" alt="SAP" />
+          <span>
+            <strong>SAP Agent Platform</strong>
+            <small>DEV/Sandbox · /agent-processes</small>
+          </span>
+        </button>
+        <nav class="topnav" aria-label="Primary navigation">
+          <button type="button" data-view="workbench">平台工作台</button>
+          <button type="button" data-view="agents">Agent 应用</button>
+          <button type="button" data-view="processes">统一流程</button>
+          <button type="button" data-view="procure-flow">ProcureFlow Agent</button>
+          <button type="button" data-view="confirm">人工确认</button>
+          <button type="button" data-view="sap-result">SAP 结果</button>
+        </nav>
+        <div class="operator" aria-label="User tools">
+          <button class="icon-button has-alert" type="button" aria-label="通知">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+              <path d="M13.7 21a2 2 0 0 1-3.4 0" />
+            </svg>
+            <span class="alert-count">6</span>
+          </button>
+          <button class="icon-button" type="button" aria-label="帮助">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M9.7 9a2.4 2.4 0 0 1 4.6 1c0 1.7-2.3 2-2.3 3.6" />
+              <path d="M12 17h.01" />
+            </svg>
+          </button>
+          <button class="icon-button" type="button" aria-label="语言">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M3 12h18" />
+              <path d="M12 3c2.3 2.5 3.4 5.5 3.4 9S14.3 18.5 12 21" />
+              <path d="M12 3c-2.3 2.5-3.4 5.5-3.4 9s1.1 6.5 3.4 9" />
+            </svg>
+          </button>
+          <span class="operator-divider"></span>
+          <button class="user-menu" type="button" aria-label="用户菜单">
+            <span class="avatar">LW</span>
+            <span class="user-name">林文武</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <main id="app" class="view-root" aria-live="polite">
+        <section class="loading-panel">正在加载 SAP Agent Platform demo...</section>
+      </main>
+    </div>
+
+    <script src="./demo.js"></script>
+  </body>
+</html>

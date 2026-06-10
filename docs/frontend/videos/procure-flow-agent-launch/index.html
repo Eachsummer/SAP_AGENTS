@@ -1,0 +1,1182 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>SAP ProcureFlow Agent Launch Film</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #faf9f5;
+        color: #141413;
+        font-family: "IBM Plex Sans", "PingFang SC", "Helvetica Neue", sans-serif;
+      }
+
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #faf9f5;
+      }
+
+      .scene {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #faf9f5;
+        opacity: 0;
+      }
+
+      #s1 {
+        opacity: 1;
+      }
+
+      .scene-content {
+        position: relative;
+        z-index: 4;
+        width: 100%;
+        height: 100%;
+        padding: 82px 96px;
+        display: flex;
+        flex-direction: column;
+        gap: 34px;
+      }
+
+      .grain {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        pointer-events: none;
+        opacity: 0.16;
+        background-image:
+          radial-gradient(circle at 25% 20%, rgba(204, 120, 92, 0.16), rgba(204, 120, 92, 0) 34%),
+          radial-gradient(circle at 86% 26%, rgba(29, 127, 194, 0.13), rgba(29, 127, 194, 0) 30%),
+          radial-gradient(circle at 65% 90%, rgba(212, 160, 23, 0.14), rgba(212, 160, 23, 0) 34%);
+      }
+
+      .grid {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        opacity: 0.24;
+        background-image:
+          linear-gradient(rgba(20, 20, 19, 0.055) 1px, rgba(250, 249, 245, 0) 1px),
+          linear-gradient(90deg, rgba(20, 20, 19, 0.055) 1px, rgba(250, 249, 245, 0) 1px);
+        background-size: 84px 84px;
+      }
+
+      .topline {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 28px;
+        min-height: 58px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        color: #141413;
+      }
+
+      .brand img {
+        width: 64px;
+        height: 64px;
+        object-fit: contain;
+      }
+
+      .brand strong {
+        display: block;
+        font-family: "Fraunces", "Songti SC", Georgia, serif;
+        font-size: 32px;
+        font-weight: 600;
+      }
+
+      .brand span,
+      .meta,
+      .eyebrow,
+      .caption,
+      .label {
+        color: #5f5b53;
+        font-size: 22px;
+        line-height: 1.4;
+      }
+
+      .eyebrow {
+        color: #a9583e;
+        font-weight: 800;
+      }
+
+      .hero-title {
+        max-width: 1280px;
+        font-family: "Fraunces", "Songti SC", Georgia, serif;
+        font-size: 102px;
+        line-height: 1.02;
+        letter-spacing: -0.025em;
+        font-weight: 500;
+      }
+
+      .hero-title.zh {
+        max-width: 1380px;
+        font-size: 88px;
+        letter-spacing: 0;
+      }
+
+      .hero-copy {
+        max-width: 980px;
+        color: #3d3d3a;
+        font-size: 34px;
+        line-height: 1.48;
+        font-weight: 400;
+      }
+
+      .dark-band {
+        background: #181715;
+        color: #f8efe4;
+      }
+
+      .dark-band .grid {
+        opacity: 0.18;
+        background-image:
+          linear-gradient(rgba(255, 255, 255, 0.055) 1px, rgba(24, 23, 21, 0) 1px),
+          linear-gradient(90deg, rgba(255, 255, 255, 0.055) 1px, rgba(24, 23, 21, 0) 1px);
+      }
+
+      .dark-band .grain {
+        opacity: 0.3;
+      }
+
+      .dark-band .brand,
+      .dark-band .hero-title,
+      .dark-band .panel-title {
+        color: #fff8ef;
+      }
+
+      .dark-band .brand span,
+      .dark-band .meta,
+      .dark-band .hero-copy,
+      .dark-band .caption,
+      .dark-band .label {
+        color: #efe3d5;
+      }
+
+      .two-col {
+        flex: 1;
+        display: grid;
+        grid-template-columns: 0.9fr 1.1fr;
+        gap: 60px;
+        align-items: center;
+      }
+
+      .three-col {
+        flex: 1;
+        display: grid;
+        grid-template-columns: 0.88fr 1.18fr 0.94fr;
+        gap: 26px;
+        align-items: stretch;
+      }
+
+      .value-stack {
+        display: grid;
+        gap: 16px;
+        margin-top: 34px;
+      }
+
+      .value-line {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        color: #efe3d5;
+        font-size: 28px;
+        line-height: 1.25;
+      }
+
+      .value-line::before {
+        content: "";
+        width: 13px;
+        height: 13px;
+        border-radius: 50%;
+        background: #cc785c;
+        box-shadow: 0 0 28px rgba(204, 120, 92, 0.65);
+      }
+
+      .panel {
+        border: 1px solid #e6dfd8;
+        border-radius: 16px;
+        background: #fffdf8;
+        box-shadow: 0 24px 70px rgba(61, 54, 45, 0.12);
+        overflow: hidden;
+      }
+
+      .panel.dark {
+        border-color: rgba(255, 255, 255, 0.1);
+        background: #181715;
+        color: #f8efe4;
+      }
+
+      .panel-header {
+        min-height: 72px;
+        padding: 22px 26px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid #e6dfd8;
+      }
+
+      .panel.dark .panel-header {
+        border-bottom-color: rgba(255, 255, 255, 0.1);
+      }
+
+      .panel-title {
+        font-size: 27px;
+        font-weight: 800;
+        line-height: 1.2;
+      }
+
+      .badge {
+        min-height: 34px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 9px;
+        padding: 6px 12px;
+        background: rgba(204, 120, 92, 0.14);
+        color: #8f432b;
+        font-size: 18px;
+        font-weight: 800;
+      }
+
+      .badge.success {
+        background: rgba(93, 184, 114, 0.18);
+        color: #236233;
+      }
+
+      .badge.warning {
+        background: rgba(212, 160, 23, 0.18);
+        color: #704800;
+      }
+
+      .chat {
+        width: 100%;
+        box-sizing: border-box;
+        min-width: 0;
+        padding: 20px 22px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        overflow: visible;
+      }
+
+      .bubble {
+        max-width: 78%;
+        box-sizing: border-box;
+        border-radius: 18px;
+        padding: 15px 17px;
+        font-size: 19px;
+        line-height: 1.38;
+        overflow-wrap: anywhere;
+      }
+
+      .bubble.user {
+        align-self: flex-end;
+        background: #cc785c;
+        color: white;
+      }
+
+      .bubble.ai {
+        align-self: flex-start;
+        background: #252320;
+        color: #f8efe4;
+      }
+
+      .flow {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+      }
+
+      .stage {
+        flex: 1;
+        min-height: 126px;
+        border-radius: 18px;
+        border: 1px solid #e6dfd8;
+        background: #fffdf8;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 8px;
+        padding: 20px;
+        box-shadow: 0 16px 46px rgba(61, 54, 45, 0.08);
+      }
+
+      .stage strong {
+        font-size: 35px;
+        line-height: 1;
+      }
+
+      .stage span {
+        color: #5f5b53;
+        font-size: 19px;
+      }
+
+      .stage.active {
+        border-color: rgba(204, 120, 92, 0.6);
+        background: rgba(204, 120, 92, 0.12);
+      }
+
+      .stage.done {
+        border-color: rgba(93, 184, 114, 0.45);
+        background: rgba(93, 184, 114, 0.13);
+      }
+
+      .arrow {
+        width: 30px;
+        height: 2px;
+        background: #cc785c;
+        flex: 0 0 auto;
+      }
+
+      .transfer-flow {
+        position: absolute;
+        z-index: 8;
+        left: 360px;
+        right: 360px;
+        bottom: 138px;
+        height: 72px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 22px;
+        pointer-events: none;
+      }
+
+      .transfer-line {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 35px;
+        height: 3px;
+        background: linear-gradient(90deg, rgba(204, 120, 92, 0), rgba(204, 120, 92, 0.92), rgba(204, 120, 92, 0));
+        transform-origin: left center;
+      }
+
+      .transfer-dot {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: #cc785c;
+        box-shadow: 0 0 34px rgba(204, 120, 92, 0.78);
+      }
+
+      .transfer-chip {
+        min-width: 132px;
+        border-radius: 999px;
+        background: #181715;
+        color: #f8efe4;
+        padding: 11px 16px;
+        text-align: center;
+        font-size: 18px;
+        font-weight: 850;
+        box-shadow: 0 18px 45px rgba(24, 23, 21, 0.18);
+      }
+
+      .stage-light {
+        position: absolute;
+        z-index: 0;
+        width: 520px;
+        height: 520px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(204, 120, 92, 0.18), rgba(204, 120, 92, 0) 64%);
+        filter: blur(4px);
+        pointer-events: none;
+      }
+
+      .doc-grid {
+        padding: 26px;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .doc-card {
+        min-height: 142px;
+        border-radius: 14px;
+        background: #faf9f5;
+        border: 1px solid #e6dfd8;
+        padding: 20px;
+      }
+
+      .doc-card .label {
+        display: block;
+        margin-bottom: 12px;
+        font-size: 18px;
+      }
+
+      .doc-card strong {
+        display: block;
+        font-size: 28px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .check-list {
+        display: grid;
+        gap: 10px;
+        margin-top: 4px;
+      }
+
+      .check-list span {
+        border-radius: 11px;
+        padding: 12px 14px;
+        background: #faf9f5;
+        border: 1px solid #e6dfd8;
+        color: #3d3d3a;
+        font-size: 20px;
+        font-weight: 750;
+      }
+
+      .status-timeline {
+        padding: 0 28px 28px;
+        display: grid;
+        gap: 12px;
+      }
+
+      .status-step {
+        display: grid;
+        grid-template-columns: 34px 1fr auto;
+        align-items: center;
+        gap: 12px;
+        border-radius: 13px;
+        padding: 14px;
+        background: rgba(255, 253, 248, 0.07);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+      }
+
+      .status-step b {
+        width: 28px;
+        height: 28px;
+        border-radius: 9px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #cc785c;
+        color: #fff;
+        font-size: 16px;
+      }
+
+      .status-step strong {
+        color: #fff8ef;
+        font-size: 22px;
+      }
+
+      .status-step span {
+        color: #9ee0ad;
+        font-size: 17px;
+        font-weight: 850;
+      }
+
+      .console {
+        padding: 18px 22px;
+        font-family: "IBM Plex Mono", Menlo, Consolas, monospace;
+      }
+
+      .console code {
+        display: block;
+        padding: 8px 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        color: #d8d0c4;
+        font-size: 15px;
+        line-height: 1.45;
+      }
+
+      .console .ok {
+        color: #9ee0ad;
+      }
+
+      .console .warn {
+        color: #f2cf74;
+      }
+
+      .status-grid {
+        padding: 28px;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .status-card {
+        min-height: 128px;
+        border-radius: 15px;
+        padding: 20px;
+        background: rgba(255, 253, 248, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        display: grid;
+        align-content: center;
+        gap: 8px;
+      }
+
+      .status-card span,
+      .friendly-item span,
+      .ai-card span {
+        color: #cfc5b8;
+        font-size: 17px;
+        line-height: 1.3;
+      }
+
+      .status-card strong,
+      .friendly-item strong,
+      .ai-card strong {
+        color: #fff8ef;
+        font-size: 28px;
+        line-height: 1.15;
+      }
+
+      .status-card.ok {
+        border-color: rgba(93, 184, 114, 0.44);
+        background: rgba(93, 184, 114, 0.12);
+      }
+
+      .friendly-stack {
+        padding: 28px;
+        display: grid;
+        gap: 15px;
+      }
+
+      .friendly-item {
+        min-height: 76px;
+        border-radius: 14px;
+        padding: 16px 18px;
+        display: grid;
+        grid-template-columns: 46px 1fr auto;
+        align-items: center;
+        gap: 16px;
+        background: rgba(255, 253, 248, 0.07);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+      }
+
+      .friendly-item .icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        background: #cc785c;
+        font-size: 22px;
+        font-weight: 900;
+      }
+
+      .friendly-item .tag {
+        color: #9ee0ad;
+        font-size: 18px;
+        font-weight: 850;
+      }
+
+      .impact-strip {
+        padding: 0 28px 28px;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .impact-pill {
+        border-radius: 13px;
+        padding: 16px;
+        background: #faf9f5;
+        border: 1px solid #e6dfd8;
+      }
+
+      .impact-pill strong {
+        display: block;
+        font-size: 23px;
+        margin-bottom: 6px;
+      }
+
+      .impact-pill span {
+        color: #5f5b53;
+        font-size: 17px;
+      }
+
+      .ai-capability-grid {
+        padding: 26px;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .ai-card {
+        min-height: 150px;
+        border-radius: 16px;
+        padding: 22px;
+        background: rgba(255, 253, 248, 0.075);
+        border: 1px solid rgba(255, 255, 255, 0.13);
+        display: grid;
+        align-content: center;
+        gap: 10px;
+      }
+
+      .ai-card em {
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(204, 120, 92, 0.2);
+        color: #f1a287;
+        font-style: normal;
+        font-weight: 900;
+      }
+
+      .mini-flow {
+        margin: 0 26px 26px;
+        min-height: 78px;
+        border-radius: 16px;
+        background: rgba(255, 253, 248, 0.055);
+        border: 1px solid rgba(255, 255, 255, 0.11);
+        display: flex;
+        align-items: center;
+        justify-content: space-around;
+        color: #fff8ef;
+        font-size: 22px;
+        font-weight: 850;
+      }
+
+      .mini-flow i {
+        width: 42px;
+        height: 2px;
+        background: #cc785c;
+        box-shadow: 0 0 26px rgba(204, 120, 92, 0.62);
+      }
+
+      .checkpoint {
+        padding: 34px;
+        display: grid;
+        gap: 20px;
+      }
+
+      .checkpoint h3 {
+        font-size: 44px;
+        line-height: 1.12;
+      }
+
+      .checkpoint p {
+        color: #3d3d3a;
+        font-size: 25px;
+        line-height: 1.45;
+      }
+
+      .cta-row {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .cta {
+        border-radius: 11px;
+        background: #cc785c;
+        color: white;
+        padding: 18px 26px;
+        font-size: 22px;
+        font-weight: 850;
+      }
+
+      .ghost {
+        border: 1px solid #e6dfd8;
+        border-radius: 11px;
+        color: #5f5b53;
+        padding: 17px 24px;
+        font-size: 22px;
+        font-weight: 800;
+      }
+
+      .result-list {
+        padding: 28px;
+        display: grid;
+        gap: 16px;
+      }
+
+      .result-row {
+        display: grid;
+        grid-template-columns: 120px 1fr auto;
+        align-items: center;
+        gap: 18px;
+        min-height: 72px;
+        border-radius: 13px;
+        background: #faf9f5;
+        border: 1px solid #e6dfd8;
+        padding: 14px 18px;
+        font-size: 23px;
+      }
+
+      .data-number {
+        font-family: "Fraunces", "Songti SC", Georgia, serif;
+        font-size: 66px;
+        color: #2d7a42;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .transition-wipe {
+        position: absolute;
+        z-index: 20;
+        top: 0;
+        bottom: 0;
+        left: -22%;
+        width: 28%;
+        background: linear-gradient(90deg, rgba(204, 120, 92, 0), rgba(204, 120, 92, 0.95) 24%, rgba(255, 246, 235, 0.96) 50%, rgba(204, 120, 92, 0.92) 76%, rgba(204, 120, 92, 0));
+        transform: skewX(-10deg) translateX(-120%);
+        box-shadow: 0 0 120px rgba(204, 120, 92, 0.42);
+      }
+
+      .light-sweep {
+        position: absolute;
+        z-index: 3;
+        inset: -20%;
+        background: linear-gradient(110deg, rgba(255, 255, 255, 0) 30%, rgba(255, 246, 235, 0.72) 50%, rgba(255, 255, 255, 0) 70%);
+        transform: translateX(-70%) rotate(8deg);
+        opacity: 0.72;
+        pointer-events: none;
+      }
+
+      .caption-strip {
+        position: absolute;
+        left: 96px;
+        right: 96px;
+        bottom: 66px;
+        z-index: 6;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: #5f5b53;
+        font-size: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="34" data-width="1920" data-height="1080">
+      <div
+        id="duration-anchor"
+        class="clip"
+        data-start="0"
+        data-duration="34"
+        data-track-index="0"
+        data-layout-ignore
+        aria-hidden="true"
+      ></div>
+      <audio
+        id="bgm"
+        data-start="0"
+        data-duration="34"
+        data-track-index="2"
+        data-volume="1"
+        src="assets/bgm-procure-flow-tech.mp3"
+      ></audio>
+      <div id="s1" class="scene dark-band">
+        <div class="grid" data-layout-ignore></div>
+        <div class="grain" data-layout-ignore></div>
+        <div class="scene-content">
+          <div class="topline s1-in">
+            <div class="brand">
+              <img src="assets/sap-logo.png" alt="SAP" />
+              <div>
+                <strong>SAP Agent Platform</strong>
+                <span>第一个业务应用 · SAP ProcureFlow Agent</span>
+              </div>
+            </div>
+            <div class="meta">DEV/Sandbox · /agent-processes</div>
+          </div>
+          <div class="two-col">
+            <div>
+              <div class="eyebrow s1-in">采购到付款，不再靠人工追单</div>
+              <h1 class="hero-title zh s1-in">一句话发起，采购到付款可控流转</h1>
+              <p class="hero-copy s1-in">一句话发起采购，AI 自动补全事实、推进单据；涉及库存、发票、付款建议时，系统停下来让人确认。</p>
+              <div class="value-stack s1-in">
+                <div class="value-line">少录字段：自然语言转结构化单据</div>
+                <div class="value-line">少等流转：低风险步骤自动推进</div>
+                <div class="value-line">少冒风险：高影响动作人工确认</div>
+              </div>
+            </div>
+            <div class="panel dark s1-in">
+              <div class="panel-header">
+                <div class="panel-title">平台运行状态</div>
+                <span class="badge">agentKey: procure-flow</span>
+              </div>
+              <div class="status-grid">
+                <div class="status-card ok"><span>统一入口</span><strong>/agent-processes</strong></div>
+                <div class="status-card ok"><span>业务应用</span><strong>ProcureFlow 已接入</strong></div>
+                <div class="status-card"><span>控制策略</span><strong>人工确认已启用</strong></div>
+                <div class="status-card"><span>SAP 连接</span><strong>DEV/Sandbox 已连接</strong></div>
+              </div>
+            </div>
+          </div>
+          <div class="caption-strip s1-in">
+            <span>企业 Agent 工作台</span>
+            <span>PR → PO → GR → IV → Payment proposal/status</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="s2" class="scene">
+        <div class="grid" data-layout-ignore></div>
+        <div class="grain" data-layout-ignore></div>
+        <div class="scene-content">
+          <div class="topline s2-in">
+            <div class="brand">
+              <img src="assets/sap-logo.png" alt="SAP" />
+              <div>
+                <strong>SAP ProcureFlow Agent</strong>
+                <span>用户说需求，AI 生成采购申请</span>
+              </div>
+            </div>
+            <span class="badge">Collecting</span>
+          </div>
+          <div class="three-col">
+            <div class="panel dark s2-in">
+              <div class="panel-header">
+                <div class="panel-title">Agent 对话</div>
+                <span class="badge">AI</span>
+              </div>
+              <div class="chat" data-layout-allow-overflow>
+                <div class="bubble user msg-1">我想创建一张办公电脑采购申请，数量 5 台，下周五前交付。</div>
+                <div class="bubble ai msg-2">已识别：HT-1000 · 5 EA · 2025-06-15。正在补齐组织、预算。</div>
+                <div class="bubble ai msg-3">草稿已生成。请确认事实，我会创建 PR 并继续推进 PO。</div>
+              </div>
+            </div>
+            <div class="panel s2-in">
+              <div class="panel-header">
+                <div class="panel-title">采购申请草稿</div>
+                <span class="badge warning">WaitingUser</span>
+              </div>
+              <div class="doc-grid">
+                <div class="doc-card"><span class="label">物料</span><strong>HT-1000</strong></div>
+                <div class="doc-card"><span class="label">数量</span><strong>5 EA</strong></div>
+                <div class="doc-card"><span class="label">交付日期</span><strong>2025-06-15</strong></div>
+                <div class="doc-card"><span class="label">预算预估</span><strong>7,140 EUR</strong></div>
+                <div class="doc-card"><span class="label">采购组织</span><strong>1000</strong></div>
+                <div class="doc-card"><span class="label">供应商建议</span><strong>100012</strong></div>
+              </div>
+            </div>
+            <div class="panel s2-in">
+              <div class="checkpoint">
+                <span class="badge">AI 侧重点</span>
+                <h3>聊天表达意图，表单确认事实。</h3>
+                <p>AI 把口语需求变成 SAP 可执行字段，用户只确认关键业务事实。</p>
+                <div class="check-list">
+                  <span>预算、交期、主数据已自动检查</span>
+                  <span>缺失字段由 Agent 追问或补齐建议</span>
+                </div>
+                <div class="cta-row">
+                  <div class="cta">确认并创建 PR</div>
+                  <div class="ghost">保存草稿</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="transfer-flow s2-flow" data-layout-ignore>
+            <div class="transfer-line"></div>
+            <div class="transfer-dot"></div>
+            <div class="transfer-chip">采购消息</div>
+            <div class="transfer-chip">字段抽取</div>
+            <div class="transfer-chip">PR 草稿</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="s3" class="scene">
+        <div class="grid" data-layout-ignore></div>
+        <div class="grain" data-layout-ignore></div>
+        <div class="scene-content">
+          <div class="topline s3-in">
+            <div>
+              <div class="eyebrow">低风险步骤，自动推进</div>
+              <h2 class="hero-title zh">采购申请与采购订单自动推进</h2>
+            </div>
+            <span class="badge success">Running → Done</span>
+          </div>
+          <div class="panel s3-in" style="padding: 46px;">
+            <div class="stage-light s3-glow" data-layout-ignore></div>
+            <div class="flow">
+              <div class="stage done pr-stage"><strong>PR</strong><span>采购申请已创建</span></div>
+              <div class="arrow"></div>
+              <div class="stage done po-stage"><strong>PO</strong><span>采购订单已创建</span></div>
+              <div class="arrow"></div>
+              <div class="stage active gr-stage"><strong>GR</strong><span>等待收货确认</span></div>
+              <div class="arrow"></div>
+              <div class="stage iv-stage"><strong>IV</strong><span>发票校验准备</span></div>
+              <div class="arrow"></div>
+              <div class="stage pay-stage"><strong>Pay</strong><span>付款建议/状态</span></div>
+            </div>
+          </div>
+          <div class="two-col">
+            <div class="panel s3-in">
+              <div class="panel-header">
+                <div class="panel-title">SAP 单据</div>
+                <span class="badge success">Created</span>
+              </div>
+              <div class="result-list">
+                <div class="result-row"><span>PR</span><strong>1000000010</strong><span class="badge success">Done</span></div>
+                <div class="result-row"><span>PO</span><strong>4500001234</strong><span class="badge success">Done</span></div>
+              </div>
+              <div class="impact-strip">
+                <div class="impact-pill"><strong>供应商</strong><span>100012 已匹配</span></div>
+                <div class="impact-pill"><strong>价格</strong><span>1,200 EUR/EA</span></div>
+                <div class="impact-pill"><strong>付款条件</strong><span>30 天净额</span></div>
+              </div>
+            </div>
+            <div class="panel dark s3-in">
+              <div class="panel-header">
+                <div class="panel-title">AI 已完成代办</div>
+                <span class="badge">低风险路径</span>
+              </div>
+              <div class="friendly-stack">
+                <div class="friendly-item"><span class="icon">1</span><strong>采购申请已创建</strong><span class="tag">PR Done</span></div>
+                <div class="friendly-item"><span class="icon">2</span><strong>采购订单已创建</strong><span class="tag">PO Done</span></div>
+                <div class="friendly-item"><span class="icon">3</span><strong>下一步等待收货确认</strong><span class="tag">GR Waiting</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="s4" class="scene">
+        <div class="grid" data-layout-ignore></div>
+        <div class="grain" data-layout-ignore></div>
+        <div class="scene-content">
+          <div class="topline s4-in">
+            <div>
+              <div class="eyebrow">高影响动作，先确认再执行</div>
+              <h2 class="hero-title zh">高影响动作，先确认再执行</h2>
+            </div>
+            <span class="badge warning">WaitingUser</span>
+          </div>
+          <div class="two-col">
+            <div class="panel s4-in">
+              <div class="checkpoint">
+                <span class="badge warning">人工确认节点</span>
+                <h3>库存、应付、付款建议，都要有责任人。</h3>
+                <p>Agent 先模拟、解释风险和差异；用户确认后，才调用 SAP Tool 进入 Running。</p>
+                <div class="check-list">
+                  <span>收货数量 5 EA，移动类型 101</span>
+                  <span>库存增加，同时触发后续发票校验准备</span>
+                </div>
+                <div class="cta-row">
+                  <div class="cta">确认执行</div>
+                  <div class="ghost">返回修改</div>
+                </div>
+              </div>
+            </div>
+            <div class="panel dark s4-in">
+              <div class="panel-header">
+                <div class="panel-title">确认后写入 SAP</div>
+                <span class="badge">/sap/bc/soap/rfc</span>
+              </div>
+              <div class="friendly-stack">
+                <div class="friendly-item"><span class="icon">✓</span><strong>收货风险已说明</strong><span class="tag">已模拟</span></div>
+                <div class="friendly-item"><span class="icon">人</span><strong>林文武确认执行</strong><span class="tag">已授权</span></div>
+                <div class="friendly-item"><span class="icon">SAP</span><strong>物料凭证 5000012345</strong><span class="tag">已写入</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="s5" class="scene">
+        <div class="grid" data-layout-ignore></div>
+        <div class="grain" data-layout-ignore></div>
+        <div class="scene-content">
+          <div class="topline s5-in">
+            <div>
+              <div class="eyebrow">付款环节，自动准备但不越权</div>
+              <h2 class="hero-title zh">付款只做建议，状态持续跟踪</h2>
+            </div>
+            <span class="badge">可控自动化</span>
+          </div>
+          <div class="three-col">
+            <div class="panel s5-in">
+              <div class="panel-header"><div class="panel-title">IV 三单匹配</div><span class="badge success">Matched</span></div>
+              <div class="result-list">
+                <div class="result-row"><span>PO</span><strong>4500001234</strong><span>已匹配</span></div>
+                <div class="result-row"><span>GR</span><strong>5000012345</strong><span>已匹配</span></div>
+                <div class="result-row"><span>IV</span><strong>5100008841</strong><span>已校验</span></div>
+              </div>
+              <div class="impact-strip">
+                <div class="impact-pill"><strong>金额</strong><span>6,000 EUR</span></div>
+                <div class="impact-pill"><strong>税额</strong><span>1,140 EUR</span></div>
+                <div class="impact-pill"><strong>容差</strong><span>已通过</span></div>
+              </div>
+            </div>
+            <div class="panel s5-in">
+              <div class="checkpoint">
+                <span class="badge">付款建议</span>
+                <h3>建议生成，状态可追。</h3>
+                <p>AI 准备付款建议、解释阻塞原因、追踪状态；真实付款仍保留在人工控制内。</p>
+                <div class="data-number">7,140</div>
+                <div class="check-list">
+                  <span>发票到期、供应商、付款条件已汇总</span>
+                  <span>仅生成付款建议，不执行真实付款</span>
+                </div>
+              </div>
+            </div>
+            <div class="panel dark s5-in">
+              <div class="panel-header"><div class="panel-title">付款建议状态</div><span class="badge">状态可追踪</span></div>
+              <div class="friendly-stack">
+                <div class="friendly-item"><span class="icon">建</span><strong>建议已生成</strong><span class="tag">Proposal</span></div>
+                <div class="friendly-item"><span class="icon">等</span><strong>等待财务确认</strong><span class="tag">No auto pay</span></div>
+                <div class="friendly-item"><span class="icon">追</span><strong>付款状态持续跟踪</strong><span class="tag">Tracked</span></div>
+              </div>
+              <div class="status-timeline">
+                <div class="status-step"><b>1</b><strong>付款批次待复核</strong><span>Open</span></div>
+                <div class="status-step"><b>2</b><strong>异常发票自动解释</strong><span>Ready</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="s6" class="scene dark-band">
+        <div class="grid" data-layout-ignore></div>
+        <div class="grain" data-layout-ignore></div>
+        <div class="scene-content">
+          <div class="two-col">
+            <div>
+              <div class="brand s6-in">
+                <img src="assets/sap-logo.png" alt="SAP" />
+                <div>
+                  <strong>SAP Agent Platform</strong>
+                  <span>ProcureFlow 是第一个业务 Agent</span>
+                </div>
+              </div>
+              <h2 class="hero-title zh s6-in" style="margin-top: 42px;">一个平台，扩展更多 SAP Agent</h2>
+              <p class="hero-copy s6-in">ProcureFlow 是第一个应用。统一流程、确认、审计和 SAP Tool 边界，未来可扩展到库存、财务和主数据。</p>
+            </div>
+            <div class="panel dark s6-in">
+              <div class="panel-header"><div class="panel-title">AI 负责什么</div><span class="badge success">agentic work</span></div>
+              <div class="ai-capability-grid">
+                <div class="ai-card"><em>01</em><strong>理解需求</strong><span>把自然语言转成业务字段</span></div>
+                <div class="ai-card"><em>02</em><strong>校验风险</strong><span>检查主数据、预算、权限、异常</span></div>
+                <div class="ai-card"><em>03</em><strong>推进流程</strong><span>调用业务 Tool 并记录结果</span></div>
+                <div class="ai-card"><em>04</em><strong>解释下一步</strong><span>把 SAP RETURN 转成人话建议</span></div>
+              </div>
+              <div class="mini-flow">
+                <span>需求</span><i></i><span>校验</span><i></i><span>执行</span><i></i><span>解释</span>
+              </div>
+            </div>
+          </div>
+          <div class="caption-strip s6-in">
+            <span>SAP ProcureFlow Agent</span>
+            <span>采购到付款自动化 · 人工确认可控</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="transition-wipe" id="wipe"></div>
+      <div class="light-sweep" id="sweep"></div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      function enter(selector, start) {
+        tl.from(selector, { y: 46, opacity: 0, duration: 0.58, ease: "power3.out", stagger: 0.1 }, start + 0.18);
+      }
+
+      function camera(scene, start, duration, scaleTo) {
+        tl.fromTo(`${scene} .grid`, { x: -18, y: -8 }, { x: 18, y: 8, duration, ease: "sine.inOut" }, start);
+        tl.fromTo(`${scene} .grain`, { scale: 1.03 }, { scale: scaleTo + 0.03, duration, ease: "sine.inOut" }, start);
+      }
+
+      function wipe(time) {
+        tl.fromTo("#wipe", { x: "-130%" }, { x: "520%", duration: 0.58, ease: "power3.inOut" }, time);
+      }
+
+      function sweep(time) {
+        tl.fromTo("#sweep", { x: "-80%" }, { x: "90%", duration: 0.9, ease: "sine.inOut" }, time);
+      }
+
+      function transitionTo(nextScene, previousScene, time) {
+        wipe(time);
+        tl.set(nextScene, { opacity: 1, scale: 1.035, filter: "blur(10px)" }, time + 0.28);
+        tl.to(nextScene, { scale: 1, filter: "blur(0px)", duration: 0.72, ease: "power3.out" }, time + 0.31);
+        tl.set(previousScene, { opacity: 0 }, time + 0.5);
+      }
+
+      enter(".s1-in", 0);
+      enter(".s2-in", 5.2);
+      enter(".s3-in", 10.6);
+      enter(".s4-in", 16);
+      enter(".s5-in", 22);
+      enter(".s6-in", 27.8);
+
+      transitionTo("#s2", "#s1", 4.86);
+      transitionTo("#s3", "#s2", 10.26);
+      transitionTo("#s4", "#s3", 15.66);
+      transitionTo("#s5", "#s4", 21.66);
+      transitionTo("#s6", "#s5", 27.46);
+
+      camera("#s1", 0, 5.2, 1);
+      camera("#s2", 5.2, 5.4, 1);
+      camera("#s3", 10.6, 5.4, 1);
+      camera("#s4", 16, 6, 1);
+      camera("#s5", 22, 5.8, 1);
+      camera("#s6", 27.8, 6.2, 1);
+
+      sweep(1.1);
+      sweep(12.1);
+      sweep(23.4);
+      sweep(30.2);
+
+      tl.from(".status-card", { y: 22, opacity: 0, duration: 0.36, ease: "power2.out", stagger: 0.08 }, 1.0);
+
+      tl.from(".msg-1", { x: 34, opacity: 0, duration: 0.42, ease: "power3.out" }, 6.0);
+      tl.from(".msg-2", { x: -34, opacity: 0, duration: 0.42, ease: "power3.out" }, 6.55);
+      tl.from(".msg-3", { x: -34, opacity: 0, duration: 0.42, ease: "power3.out" }, 7.2);
+      tl.from(".s2-flow .transfer-line", { scaleX: 0, duration: 0.72, ease: "power3.out" }, 7.75);
+      tl.from(".s2-flow .transfer-dot", { x: -430, scale: 0.4, opacity: 0, duration: 0.9, ease: "expo.out" }, 7.8);
+      tl.from(".s2-flow .transfer-chip", { y: 18, opacity: 0, duration: 0.36, ease: "back.out(1.7)", stagger: 0.12 }, 8.15);
+      tl.from(".doc-card", { y: 24, opacity: 0, duration: 0.36, ease: "power2.out", stagger: 0.08 }, 8.25);
+
+      tl.from(".flow .stage", { y: 30, opacity: 0, duration: 0.48, ease: "back.out(1.4)", stagger: 0.13 }, 11.35);
+      tl.from(".flow .arrow", { scaleX: 0, transformOrigin: "left center", duration: 0.36, ease: "power2.out", stagger: 0.13 }, 11.55);
+      tl.fromTo(".s3-glow", { x: 30, y: 80, opacity: 0 }, { x: 690, y: 80, opacity: 1, duration: 2.8, ease: "power1.inOut" }, 11.2);
+      tl.to(".pr-stage", { scale: 1.045, duration: 0.22, yoyo: true, repeat: 1, ease: "power2.inOut" }, 11.65);
+      tl.to(".po-stage", { scale: 1.045, duration: 0.22, yoyo: true, repeat: 1, ease: "power2.inOut" }, 12.15);
+      tl.to(".gr-stage", { scale: 1.055, duration: 0.26, yoyo: true, repeat: 1, ease: "power2.inOut" }, 12.7);
+      tl.from(".s3-in .result-row", { x: 28, opacity: 0, duration: 0.38, ease: "power2.out", stagger: 0.1 }, 13.1);
+      tl.from(".s3-in .friendly-item", { x: 28, opacity: 0, duration: 0.38, ease: "power2.out", stagger: 0.1 }, 13.35);
+
+      tl.from(".s4-in .checkpoint", { x: -34, opacity: 0, duration: 0.48, ease: "power3.out" }, 16.75);
+      tl.from(".s4-in .cta", { scale: 0.92, opacity: 0, duration: 0.38, ease: "back.out(1.8)" }, 17.35);
+      tl.to(".s4-in .cta", { scale: 1.05, duration: 0.24, yoyo: true, repeat: 1, ease: "power2.inOut" }, 18.85);
+      tl.from(".s4-in .friendly-item", { x: 28, opacity: 0, duration: 0.36, ease: "power2.out", stagger: 0.14 }, 17.8);
+
+      tl.from(".s5-in .result-row", { x: 28, opacity: 0, duration: 0.42, ease: "power2.out", stagger: 0.08 }, 23.2);
+      tl.from(".data-number", { y: 24, opacity: 0, duration: 0.48, ease: "power3.out" }, 24.25);
+      tl.to(".data-number", { scale: 1.055, duration: 0.26, yoyo: true, repeat: 1, ease: "power2.inOut" }, 25.1);
+      tl.from(".s5-in .friendly-item", { x: 28, opacity: 0, duration: 0.34, ease: "power2.out", stagger: 0.1 }, 24.7);
+
+      tl.from(".ai-card", { y: 24, opacity: 0, duration: 0.42, ease: "power2.out", stagger: 0.09 }, 29.0);
+      tl.from(".mini-flow span", { y: 14, opacity: 0, duration: 0.28, ease: "power2.out", stagger: 0.08 }, 30.0);
+      tl.from(".mini-flow i", { scaleX: 0, transformOrigin: "left center", duration: 0.32, ease: "power2.out", stagger: 0.08 }, 30.08);
+
+      tl.to(".s6-in", { opacity: 0, y: -28, duration: 0.75, ease: "power2.in", stagger: 0.05 }, 33.1);
+
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

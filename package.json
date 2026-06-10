@@ -1,0 +1,22 @@
+{
+  "name": "sap-agents",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @sap-agents/web",
+    "dev:api": "npm run dev -w @sap-agents/api",
+    "build": "npm run build -w @sap-agents/shared && npm run build -w @sap-agents/api && npm run build -w @sap-agents/web",
+    "test": "npm run build -w @sap-agents/shared && npm run test -w @sap-agents/shared && npm run test -w @sap-agents/api && npm run test -w @sap-agents/web",
+    "typecheck": "npm run build -w @sap-agents/shared && npm run typecheck -w @sap-agents/shared && npm run typecheck -w @sap-agents/api && npm run typecheck -w @sap-agents/web"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.29",
+    "playwright": "^1.60.0",
+    "typescript": "^5.8.3",
+    "vitest": "^3.2.1"
+  }
+}
