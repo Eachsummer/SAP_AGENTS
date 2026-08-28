@@ -30,7 +30,7 @@ docker compose build
 docker compose up -d
 ```
 
-It starts Web, API, PostgreSQL, and Redis as separate containers. In Compose, the API uses `AGENT_PROCESS_STORE=prisma` and stores process snapshots in PostgreSQL through Prisma. See [Docker Deployment](docker-deployment.md).
+It starts Web, API, PostgreSQL, and Redis as separate containers. In Compose, the API uses `AGENT_PROCESS_STORE=prisma` for process snapshots and `SAP_SMOKE_EVIDENCE_STORE=prisma` for Phase 4 Tool smoke evidence. See [Docker Deployment](docker-deployment.md).
 
 ## DEV/Sandbox Deployment
 

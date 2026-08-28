@@ -1,0 +1,119 @@
+{
+  "items": [
+    {
+      "agentKey": "procure-flow",
+      "toolName": "query_payment_status",
+      "evidenceType": "read-smoke",
+      "documentNumber": "PAY-PROP-2026-0001",
+      "message": "Payment proposal status query reviewed in DEV/Sandbox.",
+      "reviewedBy": "corp\\sap.validator",
+      "inputSummary": {
+        "vendor": "100012",
+        "proposalId": "PAY-PROP-2026-0001",
+        "validationSource": "reviewed-dev-sandbox-evidence"
+      },
+      "notes": "Read-only status query verified by SAP/business reviewer."
+    },
+    {
+      "agentKey": "procure-flow",
+      "toolName": "simulate_goods_receipt",
+      "evidenceType": "simulation-smoke",
+      "documentNumber": "GR-SIM-DEV-OK",
+      "message": "Goods receipt simulation reviewed in DEV/Sandbox.",
+      "reviewedBy": "corp\\sap.validator",
+      "inputSummary": {
+        "purchaseOrder": "4500001234",
+        "material": "HT-1000",
+        "quantity": 5,
+        "unit": "EA",
+        "validationSource": "reviewed-dev-sandbox-evidence"
+      },
+      "notes": "Simulation verified without inventory posting."
+    },
+    {
+      "agentKey": "procure-flow",
+      "toolName": "create_purchase_requisition",
+      "evidenceType": "write-validation",
+      "documentNumber": "1000000010",
+      "message": "Purchase requisition creation reviewed in DEV/Sandbox.",
+      "reviewedBy": "corp\\sap.validator",
+      "inputSummary": {
+        "material": "HT-1000",
+        "quantity": 5,
+        "unit": "EA",
+        "deliveryDate": "2026-07-15",
+        "validationSource": "reviewed-dev-sandbox-evidence"
+      },
+      "notes": "Controlled non-production write validation reviewed."
+    },
+    {
+      "agentKey": "procure-flow",
+      "toolName": "create_purchase_order",
+      "evidenceType": "write-validation",
+      "documentNumber": "4500001234",
+      "message": "Purchase order creation reviewed in DEV/Sandbox.",
+      "reviewedBy": "corp\\sap.validator",
+      "inputSummary": {
+        "vendor": "100012",
+        "purchaseOrg": "1000",
+        "material": "HT-1000",
+        "quantity": 5,
+        "currency": "EUR",
+        "validationSource": "reviewed-dev-sandbox-evidence"
+      },
+      "notes": "Controlled non-production write validation reviewed."
+    },
+    {
+      "agentKey": "procure-flow",
+      "toolName": "post_goods_receipt",
+      "evidenceType": "write-validation",
+      "documentNumber": "5000012345",
+      "documentYear": "2026",
+      "message": "Goods receipt posting reviewed in DEV/Sandbox after human confirmation.",
+      "reviewedBy": "corp\\sap.validator",
+      "inputSummary": {
+        "purchaseOrder": "4500001234",
+        "material": "HT-1000",
+        "receivedQuantity": 5,
+        "unit": "EA",
+        "storageLocation": "0001",
+        "validationSource": "reviewed-dev-sandbox-evidence"
+      },
+      "notes": "Inventory impact reviewed with business owner."
+    },
+    {
+      "agentKey": "procure-flow",
+      "toolName": "verify_invoice",
+      "evidenceType": "write-validation",
+      "documentNumber": "5105600010",
+      "documentYear": "2026",
+      "message": "Invoice verification reviewed in DEV/Sandbox.",
+      "reviewedBy": "corp\\sap.validator",
+      "inputSummary": {
+        "invoiceNumber": "INV-2026-0001",
+        "purchaseOrder": "4500001234",
+        "invoiceAmount": 6000,
+        "taxAmount": 1140,
+        "currency": "EUR",
+        "validationSource": "reviewed-dev-sandbox-evidence"
+      },
+      "notes": "Three-way match result reviewed."
+    },
+    {
+      "agentKey": "procure-flow",
+      "toolName": "create_payment_proposal",
+      "evidenceType": "write-validation",
+      "documentNumber": "PAY-PROP-2026-0001",
+      "message": "Payment proposal creation reviewed in DEV/Sandbox without direct payment execution.",
+      "reviewedBy": "corp\\sap.validator",
+      "inputSummary": {
+        "vendor": "100012",
+        "proposalAmount": 7140,
+        "currency": "EUR",
+        "paymentDate": "2026-07-30",
+        "validationSource": "reviewed-dev-sandbox-evidence"
+      },
+      "notes": "Proposal/status only; no real payment execution."
+    }
+  ]
+}

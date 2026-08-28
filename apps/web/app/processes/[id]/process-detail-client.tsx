@@ -2,33 +2,52 @@
 
 import Link from "next/link";
 import { ArrowRight, MessageSquareText } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ProcureFlowProcess } from "@sap-agents/shared";
 import { PlatformTopbar } from "../../components/platform-shell";
 import { ConfirmationPanel, DocumentStrip, ProcessMetrics, StageTimeline } from "../../components/procure-flow-widgets";
 import { advanceDemoProcessToNextStage, completeCurrentStageForDemo, seedProcess, stageMeta } from "../../lib/procure-flow-data";
-import { advanceProcess, confirmProcess, getProcess, loadLocalProcess, persistProcess } from "../../lib/platform-api";
+import {
+  advanceProcess,
+  confirmProcess,
+  createConfirmationRequest,
+  describePlatformApiError,
+  getProcess,
+  loadLocalProcess,
+  PlatformApiError,
+  type ConfirmationRequest
+} from "../../lib/platform-api";
 import "../../portal.css";
 
 export default function ProcessDetailClient({ id }: { id: string }) {
   const [process, setProcess] = useState<ProcureFlowProcess>(seedProcess);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("正在读取流程状态");
+  const confirmationRequestRef = useRef<ConfirmationRequest | null>(null);
+
+  useEffect(() => {
+    confirmationRequestRef.current = null;
+  }, [process.id, process.currentStage, process.stages[process.currentStage]?.confirmation?.previewVersion]);
 
   useEffect(() => {
     if (id === seedProcess.id) {
-      setProcess(loadLocalProcess(id));
+      setProcess(loadLocalProcess(id) ?? seedProcess);
       setNotice("当前显示内置演示流程。");
       return;
     }
     getProcess(id)
       .then((item) => {
         setProcess(item);
-        setNotice("已从平台 API 读取流程。");
+        setNotice("流程信息已更新。");
       })
-      .catch(() => {
-        setProcess(loadLocalProcess(id));
-        setNotice("API 暂不可用，当前显示本地流程快照。");
+      .catch((error: unknown) => {
+        if (error instanceof PlatformApiError && error.network) {
+          const local = loadLocalProcess(id);
+          if (local) setProcess(local);
+          setNotice(local ? "暂时无法连接服务，当前显示最近保存的流程信息。" : "暂时无法连接服务，请稍后重试。");
+          return;
+        }
+        setNotice("暂时无法读取该流程，请返回列表后重试。");
       });
   }, [id]);
 
@@ -36,18 +55,16 @@ export default function ProcessDetailClient({ id }: { id: string }) {
     setBusy(true);
     try {
       if (process.id === seedProcess.id) {
-        const local = persistProcess(advanceDemoProcessToNextStage(process));
+        const local = advanceDemoProcessToNextStage(process);
         setProcess(local);
-        setNotice(`已本地推进到 ${local.currentStage}.${local.currentStatus}`);
+        setNotice(`演示流程已推进到${stageMeta[local.currentStage].label}。`);
         return;
       }
       const next = await advanceProcess(process.id);
       setProcess(next);
-      setNotice(`已推进到 ${next.currentStage}.${next.currentStatus}`);
-    } catch {
-      const local = persistProcess(advanceDemoProcessToNextStage(process));
-      setProcess(local);
-      setNotice(`API 暂不可用，已用本地 demo 推进到 ${local.currentStage}.${local.currentStatus}`);
+      setNotice(`流程已推进到${stageMeta[next.currentStage].label}。`);
+    } catch (error) {
+      setNotice(describePlatformApiError(error, "推进流程"));
     } finally {
       setBusy(false);
     }
@@ -57,18 +74,20 @@ export default function ProcessDetailClient({ id }: { id: string }) {
     setBusy(true);
     try {
       if (process.id === seedProcess.id) {
-        const local = persistProcess(completeCurrentStageForDemo(process));
+        const local = completeCurrentStageForDemo(process);
         setProcess(local);
-        setNotice(`${local.currentStage} 已本地确认完成。`);
+        setNotice(`${stageMeta[local.currentStage].label}演示确认已完成。`);
         return;
       }
-      const next = await confirmProcess(process.id, { confirmedBy: "corp\\demo.user", comment: "流程详情页确认执行 mock" });
+      const request =
+        confirmationRequestRef.current ??
+        createConfirmationRequest(process, { comment: "用户已在流程详情页确认当前业务信息" });
+      confirmationRequestRef.current = request;
+      const next = await confirmProcess(process.id, request);
       setProcess(next);
-      setNotice(`${next.currentStage} 已确认完成。`);
-    } catch {
-      const local = persistProcess(completeCurrentStageForDemo(process));
-      setProcess(local);
-      setNotice(`API 暂不可用，已用本地 demo 确认 ${local.currentStage}。`);
+      setNotice(`${stageMeta[next.currentStage].label}已确认完成。`);
+    } catch (error) {
+      setNotice(describePlatformApiError(error, "确认执行"));
     } finally {
       setBusy(false);
     }
@@ -86,23 +105,16 @@ export default function ProcessDetailClient({ id }: { id: string }) {
           <Link className="secondary-action" href="/processes">
             返回列表
           </Link>
-          {process.currentStatus === "WaitingUser" ? (
-            <Link className="primary-action" href={`/processes/${process.id}/confirm`}>
-              查看确认
-            </Link>
-          ) : (
-            <button className="primary-action" onClick={runAdvance} disabled={busy || process.currentStatus !== "Done" || process.currentStage === "PAYMENT"}>
-              推进下一阶段
-              <ArrowRight size={16} />
-            </button>
-          )}
+          <Link className="primary-action" href={`/agents/procure-flow/processes/${process.id}`}>
+            在采购工作台继续
+          </Link>
         </div>
       </section>
 
       <section className="workspace detail-workspace">
         <section className="process-panel">
           <div className="detail-title">
-            <span className="small-label">agentKey: {process.agentKey}</span>
+            <span className="small-label">当前业务阶段</span>
             <h2>{stageMeta[process.currentStage].label}</h2>
             <p>{stageMeta[process.currentStage].description}</p>
           </div>

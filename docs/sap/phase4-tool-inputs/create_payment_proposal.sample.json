@@ -1,0 +1,17 @@
+{
+  "agentKey": "procure-flow",
+  "toolName": "create_payment_proposal",
+  "label": "生成付款建议",
+  "stage": "PAYMENT",
+  "intent": "write",
+  "riskLevel": "high",
+  "defaultExecution": "confirm",
+  "requiresHumanConfirmation": true,
+  "commitRequired": false,
+  "reviewedFor": "dev-sandbox-write-validation",
+  "input": {
+    "vendor": "100012",
+    "amount": 7140,
+    "currency": "EUR"
+  }
+}

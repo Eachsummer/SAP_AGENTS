@@ -10,6 +10,7 @@ datasource db {
 model AgentProcessSnapshot {
   id                     String   @map("id")
   agentKey               String   @map("agent_key")
+  revision               Int      @default(0) @map("revision")
   currentStage           String   @map("current_stage")
   currentStatus          String   @map("current_status")
   requesterDomainAccount String   @map("requester_domain_account")
@@ -20,4 +21,29 @@ model AgentProcessSnapshot {
   @@id([agentKey, id])
   @@index([agentKey, updatedAt])
   @@map("agent_process_snapshots")
+}
+
+model SapToolSmokeEvidence {
+  evidenceId   String   @id @map("evidence_id")
+  agentKey     String   @map("agent_key")
+  toolName     String   @map("tool_name")
+  actor        String   @map("actor")
+  sapSystemKey String   @map("sap_system_key")
+  sapClient    String   @map("sap_client")
+  success      Boolean  @map("success")
+  evidenceJson Json     @map("evidence_json")
+  createdAt    DateTime @map("created_at")
+
+  @@index([agentKey, createdAt])
+  @@index([toolName, createdAt])
+  @@index([sapSystemKey, createdAt])
+  @@map("sap_tool_smoke_evidence")
+}
+
+model PlatformConfigSnapshot {
+  id         String   @id @map("id")
+  configJson Json     @map("config_json")
+  updatedAt  DateTime @map("updated_at")
+
+  @@map("platform_config_snapshots")
 }

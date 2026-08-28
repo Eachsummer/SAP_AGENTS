@@ -1,0 +1,59 @@
+{
+  "generatedAt": "2026-07-15T07:29:05.832Z",
+  "outputDir": "/Users/yee/sap_agents/docs/sap/phase4-tool-inputs",
+  "count": 7,
+  "files": [
+    {
+      "toolName": "create_purchase_requisition",
+      "fileName": "create_purchase_requisition.sample.json",
+      "intent": "write",
+      "requiresHumanConfirmation": false
+    },
+    {
+      "toolName": "create_purchase_order",
+      "fileName": "create_purchase_order.sample.json",
+      "intent": "write",
+      "requiresHumanConfirmation": false
+    },
+    {
+      "toolName": "simulate_goods_receipt",
+      "fileName": "simulate_goods_receipt.sample.json",
+      "intent": "read",
+      "requiresHumanConfirmation": false
+    },
+    {
+      "toolName": "post_goods_receipt",
+      "fileName": "post_goods_receipt.sample.json",
+      "intent": "write",
+      "requiresHumanConfirmation": true
+    },
+    {
+      "toolName": "verify_invoice",
+      "fileName": "verify_invoice.sample.json",
+      "intent": "write",
+      "requiresHumanConfirmation": true
+    },
+    {
+      "toolName": "create_payment_proposal",
+      "fileName": "create_payment_proposal.sample.json",
+      "intent": "write",
+      "requiresHumanConfirmation": true
+    },
+    {
+      "toolName": "query_payment_status",
+      "fileName": "query_payment_status.sample.json",
+      "intent": "read",
+      "requiresHumanConfirmation": false
+    }
+  ],
+  "usage": {
+    "ioTest": "Copy the input object into POST /sap-tool-io-test or use the Admin Platform Capabilities Tool test button.",
+    "readSmoke": "Use read/simulation Tool inputs only after /platform-config/sap-read-preflight and /sap-health are ready.",
+    "writeValidation": "Review and edit one write-intent input file, then run PHASE4_WRITE_TOOL=<tool> PHASE4_WRITE_INPUT_FILE=<file> PHASE4_WRITE_ACK=DEV_SANDBOX_WRITE_VALIDATION npm run phase4:real-write:validate."
+  },
+  "boundaries": [
+    "These files are reviewed sample inputs, not SAP credentials.",
+    "Do not add passwords, API keys, tokens, Authorization headers, raw XML, or arbitrary SAP function selectors.",
+    "Payment remains proposal/status only and must not become direct payment execution."
+  ]
+}

@@ -26,9 +26,19 @@ It must not display raw SAP passwords, tokens, private keys, complete certificat
 
 Current implementation starts with `/admin`, which shows SAP DEV 300, TEST 600, and PROD 800 configuration cards from `GET /platform-config`. It supports switching the active SAP environment through `POST /platform-config/sap-systems/:systemKey/activate`.
 
+### System Configuration Tabs
+
+`/admin` uses one horizontal tab bar with `配置概览`, `SAP 环境`, `LLM 服务`, `连接与预检`, and `Phase 4 验收`. Only the active panel is rendered. The tab row scrolls within its own container on mobile and must not cause page-level horizontal overflow.
+
+Business Tool parameter and mock IO testing belongs to the `Business Tools` tab under `/admin/platform-capabilities`; it is not duplicated in system configuration. `/admin` remains responsible for environment configuration, connection health, integration preflight, and Phase 4 evidence acceptance.
+
 ### SAP Environment Switcher
 
 Admin-only control for choosing the active SAP environment. It must show display name, environment, client, endpoint, credential reference, BAPI/RFC allowance, mock/write/payment policy, and health status. The selected environment is copied into new process context for transparency.
+
+### Phase 4 Evidence Store Health
+
+Admin-only status summary in `/admin`. It calls `GET /sap-evidence-store-health` and presents one of three business-readable states: `Prisma 已就绪`, `内存模式`, or `Prisma 不可用`. It shows evidence count and the next remediation action, but never renders `DATABASE_URL`, database credentials, or raw driver errors. A configured Prisma driver is not shown as ready unless the evidence table is reachable.
 
 ### LLM Provider Config Card
 
@@ -52,7 +62,7 @@ Current mock implementation uses `POST /platform-config/test-connections` and do
 
 Admin-only summary for `/admin/platform-capabilities`. It shows registered Agent count, registered Skill count, MCP exposed capability count, Memory policy status, and Business Tool boundary status.
 
-The first implementation is read-only. It must not execute SAP Tools, call MCP tools, or reveal secrets.
+The page uses one horizontal tab bar for Agent Registry, Skill Registry, Memory Policy, MCP Adapter, and Business Tools. Only the active tab panel is rendered so governance content is not presented as one long flat page. Agent, Skill, Memory, and MCP tabs are read-only and must not execute SAP Tools, call MCP tools, or reveal secrets.
 
 ### Agent Registry Panel
 
@@ -87,6 +97,12 @@ It may list safe MCP tool descriptors when available. It must not provide an arb
 Shows the approved Agent-facing Business Tools by business action name and their risk/confirmation posture. It should help administrators see that Agents call `create_purchase_requisition`, `post_goods_receipt`, or similar business actions rather than naked SAP function modules.
 
 Technical BAPI/RFC mappings may be referenced only as implementation notes in SAP documentation, not as user-selectable UI controls.
+
+### Business Tool IO Workbench
+
+The Business Tools tab uses a master-detail layout: a compact Tool list on the left and one selected Tool test workspace on the right. The workspace loads the Tool's safe sample input, supports labeled field editing and JSON editing, and calls `POST /sap-tool-io-test` only after validating that the input is a JSON object.
+
+Each Tool keeps its own draft and latest response. The response presents required-field checks, business object, document or proposal number, normalized messages, SAP environment summary, execution intent, and duration. A safe response object may be expanded for development diagnostics, but raw SOAP/XML, secrets, authorization headers, and arbitrary BAPI/RFC selectors remain forbidden. This is deterministic mock IO and must not be represented as real SAP execution.
 
 ## ProcureFlow Components
 

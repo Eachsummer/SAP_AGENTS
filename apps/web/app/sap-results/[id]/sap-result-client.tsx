@@ -5,9 +5,9 @@ import { CheckCircle2, FileText, Info, ShieldCheck } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import type { ProcureFlowProcess } from "@sap-agents/shared";
 import { PlatformTopbar } from "../../components/platform-shell";
-import { DocumentStrip, ExecutionConsole, StageTimeline } from "../../components/procure-flow-widgets";
+import { BusinessResultCard, DocumentStrip, StageTimeline } from "../../components/procure-flow-widgets";
 import { findLatestResult, seedProcess, stageMeta } from "../../lib/procure-flow-data";
-import { getProcess, loadLocalProcess } from "../../lib/platform-api";
+import { getProcess, loadLocalProcess, PlatformApiError } from "../../lib/platform-api";
 import "../../portal.css";
 
 export default function SapResultClient({ id }: { id: string }) {
@@ -15,12 +15,17 @@ export default function SapResultClient({ id }: { id: string }) {
 
   useEffect(() => {
     if (id === seedProcess.id) {
-      setProcess(loadLocalProcess(id));
+      setProcess(loadLocalProcess(id) ?? seedProcess);
       return;
     }
     getProcess(id)
       .then(setProcess)
-      .catch(() => setProcess(loadLocalProcess(id)));
+      .catch((error: unknown) => {
+        if (error instanceof PlatformApiError && error.network) {
+          const local = loadLocalProcess(id);
+          if (local) setProcess(local);
+        }
+      });
   }, [id]);
 
   const resultStage = useMemo(() => findLatestResult(process), [process]);
@@ -29,14 +34,14 @@ export default function SapResultClient({ id }: { id: string }) {
 
   return (
     <main className="portal-shell">
-      <PlatformTopbar section="SAP 结果" />
+      <PlatformTopbar section="处理结果" />
       <section className="page-heading">
         <div>
           <h1>{isPayment ? "付款建议状态已生成" : `${stageMeta[resultStage].label}结果摘要`}</h1>
-          <p>结果页展示业务摘要、标准化 RETURN 和下一步建议，不展示裸 XML，不替代 SAP GUI 的完整维护界面。</p>
+          <p>查看业务单据、处理结果和下一步建议。需要排查问题时，可由管理员查看技术记录。</p>
         </div>
-        <Link className="secondary-action" href={`/processes/${process.id}`}>
-          返回流程
+        <Link className="secondary-action" href={`/agents/procure-flow/processes/${process.id}`}>
+          返回采购工作台
         </Link>
       </section>
 
@@ -55,21 +60,21 @@ export default function SapResultClient({ id }: { id: string }) {
               <FileText size={22} />
               <span>单据/建议号</span>
               <strong>{result?.documentNumber ?? "待生成"}</strong>
-              <small>{result?.documentYear ?? "DEV/Sandbox mock"}</small>
+              <small>{result?.documentYear ?? "演示环境"}</small>
             </div>
             <div className="result-card">
               <ShieldCheck size={22} />
-              <span>边界</span>
-              <strong>{isPayment ? "只做建议" : "Tool 内执行"}</strong>
-              <small>{isPayment ? "不代表真实付款执行" : "成功后再处理 COMMIT"}</small>
+              <span>处理方式</span>
+              <strong>{isPayment ? "生成付款建议" : "业务处理已完成"}</strong>
+              <small>{isPayment ? "后续仍需按财务流程确认" : "处理结果已记录"}</small>
             </div>
           </div>
           <div className="return-panel">
             <div className="panel-heading">
               <Info size={18} />
-              <span>SAP RETURN 消息</span>
+              <span>业务系统反馈</span>
             </div>
-            {(result?.messages ?? [{ type: "I", message: "等待 SAP RETURN" }]).map((message, index) => (
+            {(result?.messages ?? [{ type: "I", message: "等待业务系统反馈" }]).map((message, index) => (
               <div className="return-row" key={`${message.type}-${index}`}>
                 <strong>{message.type}</strong>
                 <span>{message.id ?? "ZAGENT"}</span>
@@ -82,15 +87,15 @@ export default function SapResultClient({ id }: { id: string }) {
           <div className="confirm-box">
             <h2>下一步建议</h2>
             {isPayment ? (
-              <p>付款建议已生成，下一步由财务或既有付款流程继续确认。平台仅跟踪 proposal/status，不直接执行真实付款。</p>
+              <p>付款建议已生成，下一步由财务人员按照现有付款流程继续确认。本平台不会直接执行付款。</p>
             ) : (
               <p>当前阶段已完成，可以返回流程详情继续推进下一阶段，或等待高风险节点人工确认。</p>
             )}
-            <Link className="primary-action" href={`/processes/${process.id}`}>
-              继续流程
+            <Link className="primary-action" href={`/agents/procure-flow/processes/${process.id}`}>
+              返回采购工作台
             </Link>
           </div>
-          <ExecutionConsole process={process} />
+          <BusinessResultCard process={process} />
         </aside>
       </section>
     </main>

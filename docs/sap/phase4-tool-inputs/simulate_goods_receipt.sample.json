@@ -1,0 +1,19 @@
+{
+  "agentKey": "procure-flow",
+  "toolName": "simulate_goods_receipt",
+  "label": "模拟收货校验",
+  "stage": "GR",
+  "intent": "read",
+  "riskLevel": "medium",
+  "defaultExecution": "auto",
+  "requiresHumanConfirmation": false,
+  "commitRequired": false,
+  "reviewedFor": "dev-sandbox-real-smoke",
+  "input": {
+    "purchaseOrderNumber": "4500001234",
+    "material": "HT-1000",
+    "quantity": 5,
+    "plant": "1000",
+    "storageLocation": "0001"
+  }
+}

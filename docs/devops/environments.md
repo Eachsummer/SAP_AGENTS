@@ -52,6 +52,9 @@ Recommended flags:
 - `SAP_PAYMENT_EXECUTION_ENABLED`
 - `SAP_USE_MOCK_TOOLS`
 - `HUMAN_CONFIRMATION_REQUIRED`
+- `AGENT_PROCESS_STORE`
+- `SAP_SMOKE_EVIDENCE_STORE`
+- `PLATFORM_CONFIG_STORE`
 
 `SAP_PAYMENT_EXECUTION_ENABLED` should remain false for the current product scope.
 
@@ -65,7 +68,20 @@ SAP_USE_MOCK_TOOLS=true
 SAP_WRITE_ENABLED=false
 SAP_PAYMENT_EXECUTION_ENABLED=false
 HUMAN_CONFIRMATION_REQUIRED=true
+AGENT_PROCESS_STORE=memory
+SAP_SMOKE_EVIDENCE_STORE=memory
+PLATFORM_CONFIG_STORE=memory
 ```
+
+For Docker-based DEV/Sandbox validation, Compose should run the API with:
+
+```text
+AGENT_PROCESS_STORE=prisma
+SAP_SMOKE_EVIDENCE_STORE=prisma
+PLATFORM_CONFIG_STORE=prisma
+```
+
+This keeps process snapshots, Phase 4 Tool evidence, and the active SAP/LLM configuration in PostgreSQL across container restarts. Memory stores are acceptable for local developer work only.
 
 PostgreSQL and Redis are available through service names:
 

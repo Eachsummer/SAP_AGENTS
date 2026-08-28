@@ -2,7 +2,63 @@ import { z } from "zod";
 
 export const procureFlowStages = ["PR", "PO", "GR", "IV", "PAYMENT"] as const;
 export const agentStatuses = ["Collecting", "Checking", "WaitingUser", "Running", "Done", "Error"] as const;
+export const agentOverallStatuses = [
+  "Draft",
+  "NeedsInput",
+  "NeedsConfirmation",
+  "InProgress",
+  "Completed",
+  "Error"
+] as const;
 export const procureFlowStatuses = agentStatuses;
+export const platformUserRoles = ["admin", "user"] as const;
+
+export const platformUserSchema = z.object({
+  id: z.string(),
+  domainAccount: z.string(),
+  displayName: z.string(),
+  initials: z.string(),
+  role: z.enum(platformUserRoles),
+  roleLabel: z.string(),
+  allowedRoutes: z.array(z.string()),
+  allowedActions: z.array(z.string())
+});
+
+export const platformSessionSchema = z.object({
+  user: platformUserSchema,
+  issuedAt: z.string(),
+  expiresAt: z.string()
+});
+
+export const mockPlatformUsers = [
+  {
+    id: "admin",
+    domainAccount: "corp\\platform.admin",
+    displayName: "平台管理员",
+    initials: "PA",
+    role: "admin",
+    roleLabel: "管理员",
+    allowedRoutes: ["/", "/agents/procure-flow", "/processes", "/admin", "/admin/platform-capabilities", "/sap-results"],
+    allowedActions: [
+      "agent.process.create",
+      "agent.process.confirm",
+      "platform.config.view",
+      "platform.config.activate",
+      "platform.capabilities.view",
+      "sap.integration.prepare"
+    ]
+  },
+  {
+    id: "user",
+    domainAccount: "corp\\procure.user",
+    displayName: "采购业务用户",
+    initials: "PU",
+    role: "user",
+    roleLabel: "普通用户",
+    allowedRoutes: ["/", "/agents/procure-flow", "/processes", "/sap-results"],
+    allowedActions: ["agent.process.create", "agent.process.confirm", "agent.process.view", "sap.result.view"]
+  }
+] as const satisfies readonly z.infer<typeof platformUserSchema>[];
 
 export const sapReturnMessageSchema = z.object({
   type: z.string(),
@@ -23,6 +79,7 @@ export const sapActionResultSchema = z.object({
 export const humanConfirmationSchema = z.object({
   status: z.enum(["pending", "confirmed", "rejected"]),
   requiredReason: z.string(),
+  previewVersion: z.number().int().nonnegative(),
   preview: z.record(z.unknown()),
   confirmedBy: z.string().optional(),
   confirmedAt: z.string().optional(),
@@ -83,6 +140,72 @@ export const platformConfigSummarySchema = z.object({
   llmProviders: z.array(llmProviderConfigSummarySchema).optional()
 });
 
+export const platformCapabilityAgentSchema = z.object({
+  agentKey: z.string(),
+  displayName: z.string(),
+  status: z.enum(["active", "planned", "disabled"]),
+  defaultStage: z.string(),
+  stages: z.array(z.string()),
+  statusModel: z.array(z.string())
+});
+
+export const platformCapabilitySkillSchema = z.object({
+  agentKey: z.string(),
+  skillKey: z.string(),
+  displayName: z.string(),
+  description: z.string(),
+  allowedTools: z.array(z.string()),
+  evalRefs: z.array(z.string())
+});
+
+export const platformMemoryPolicySchema = z.object({
+  type: z.enum(["process", "conversation", "user_preference", "domain_knowledge", "audit"]),
+  displayName: z.string(),
+  visibility: z.enum(["llm_allowed", "redacted_required", "audit_only"]),
+  purpose: z.string()
+});
+
+export const platformMcpToolDescriptorSchema = z.object({
+  name: z.string(),
+  agentKey: z.string().optional(),
+  source: z.enum(["business_tool", "platform_query"]),
+  description: z.string(),
+  riskLevel: z.string().optional(),
+  stage: z.string().optional()
+});
+
+export const platformMcpSummarySchema = z.object({
+  clientAdapterStatus: z.enum(["planned", "disabled", "safe_exposure_enabled"]),
+  serverAdapterStatus: z.enum(["planned", "disabled", "safe_exposure_enabled"]),
+  exposedTools: z.array(platformMcpToolDescriptorSchema),
+  forbidden: z.array(z.string())
+});
+
+export const platformBusinessToolSummarySchema = z.object({
+  agentKey: z.string(),
+  name: z.string(),
+  stage: z.string(),
+  description: z.string(),
+  riskLevel: z.enum(["low", "medium", "high"]),
+  defaultExecution: z.enum(["auto", "confirm", "simulate_then_confirm"]),
+  requiresConfirmationByDefault: z.boolean()
+});
+
+export const platformCapabilitiesSummarySchema = z.object({
+  overview: z.object({
+    registeredAgents: z.number(),
+    registeredSkills: z.number(),
+    exposedMcpTools: z.number(),
+    memoryPolicyStatus: z.string(),
+    businessToolBoundaryStatus: z.string()
+  }),
+  agents: z.array(platformCapabilityAgentSchema),
+  skills: z.array(platformCapabilitySkillSchema),
+  memoryPolicies: z.array(platformMemoryPolicySchema),
+  mcp: platformMcpSummarySchema,
+  businessTools: z.array(platformBusinessToolSummarySchema)
+});
+
 export const auditEventSchema = z.object({
   processId: z.string(),
   agentKey: z.string(),
@@ -92,9 +215,29 @@ export const auditEventSchema = z.object({
   metadata: z.record(z.unknown()).optional()
 });
 
+export const pendingProcessTaskSchema = z.object({
+  processId: z.string(),
+  agentKey: z.string(),
+  title: z.string(),
+  stage: z.string(),
+  reason: z.string(),
+  assignee: z.string(),
+  updatedAt: z.string()
+});
+
+export const agentConversationMessageSchema = z.object({
+  id: z.string(),
+  role: z.enum(["user", "agent"]),
+  text: z.string(),
+  createdAt: z.string()
+});
+
 export const agentStageSchema = z.object({
   stage: z.string(),
   status: z.enum(agentStatuses),
+  inputVersion: z.number().int().nonnegative(),
+  confirmedInputVersion: z.number().int().nonnegative().optional(),
+  executionKey: z.string().optional(),
   input: z.record(z.unknown()),
   missingFields: z.array(z.string()).default([]),
   selectedTool: z.string().optional(),
@@ -105,6 +248,7 @@ export const agentStageSchema = z.object({
 
 export const agentProcessSchema = z.object({
   id: z.string(),
+  revision: z.number().int().nonnegative().default(0),
   agentKey: z.string(),
   agentDisplayName: z.string(),
   requester: z.object({
@@ -114,8 +258,10 @@ export const agentProcessSchema = z.object({
   userMessage: z.string().optional(),
   currentStage: z.string(),
   currentStatus: z.enum(agentStatuses),
+  overallStatus: z.enum(agentOverallStatuses),
   stages: z.record(agentStageSchema),
   context: z.record(z.unknown()),
+  conversationMessages: z.array(agentConversationMessageSchema).default([]),
   pendingQuestion: z.string().optional(),
   pendingConfirmation: humanConfirmationSchema.optional(),
   auditLog: z.array(z.string()),
@@ -126,6 +272,9 @@ export const agentProcessSchema = z.object({
 export const procureFlowStageSchema = z.object({
   stage: z.enum(procureFlowStages),
   status: z.enum(agentStatuses),
+  inputVersion: z.number().int().nonnegative(),
+  confirmedInputVersion: z.number().int().nonnegative().optional(),
+  executionKey: z.string().optional(),
   input: z.record(z.unknown()),
   missingFields: z.array(z.string()).default([]),
   selectedTool: z.string().optional(),
@@ -136,6 +285,7 @@ export const procureFlowStageSchema = z.object({
 
 export const procureFlowProcessSchema = z.object({
   id: z.string(),
+  revision: z.number().int().nonnegative().default(0),
   agentKey: z.literal("procure-flow"),
   agentDisplayName: z.literal("SAP ProcureFlow Agent"),
   requester: z.object({
@@ -145,6 +295,7 @@ export const procureFlowProcessSchema = z.object({
   userMessage: z.string().optional(),
   currentStage: z.enum(procureFlowStages),
   currentStatus: z.enum(procureFlowStatuses),
+  overallStatus: z.enum(agentOverallStatuses),
   stages: z
     .object({
       PR: procureFlowStageSchema,
@@ -155,6 +306,7 @@ export const procureFlowProcessSchema = z.object({
     })
     .partial(),
   context: z.record(z.unknown()),
+  conversationMessages: z.array(agentConversationMessageSchema).default([]),
   pendingQuestion: z.string().optional(),
   pendingConfirmation: humanConfirmationSchema.optional(),
   auditLog: z.array(z.string()),
@@ -165,6 +317,10 @@ export const procureFlowProcessSchema = z.object({
 export type AgentKey = string;
 export type AgentStageName = string;
 export type AgentStatus = z.infer<typeof agentProcessSchema>["currentStatus"];
+export type AgentOverallStatus = z.infer<typeof agentProcessSchema>["overallStatus"];
+export type PlatformUserRole = z.infer<typeof platformUserSchema>["role"];
+export type PlatformUser = z.infer<typeof platformUserSchema>;
+export type PlatformSession = z.infer<typeof platformSessionSchema>;
 export type AgentStage = z.infer<typeof agentStageSchema>;
 export type AgentProcess = z.infer<typeof agentProcessSchema>;
 export type ProcureFlowStageName = z.infer<typeof procureFlowStageSchema>["stage"];
@@ -176,7 +332,15 @@ export type ValidationResult = z.infer<typeof validationResultSchema>;
 export type SapSystemConfigSummary = z.infer<typeof sapSystemConfigSummarySchema>;
 export type LlmProviderConfigSummary = z.infer<typeof llmProviderConfigSummarySchema>;
 export type PlatformConfigSummary = z.infer<typeof platformConfigSummarySchema>;
+export type PlatformCapabilitiesSummary = z.infer<typeof platformCapabilitiesSummarySchema>;
+export type PlatformCapabilityAgent = z.infer<typeof platformCapabilityAgentSchema>;
+export type PlatformCapabilitySkill = z.infer<typeof platformCapabilitySkillSchema>;
+export type PlatformMemoryPolicy = z.infer<typeof platformMemoryPolicySchema>;
+export type PlatformMcpSummary = z.infer<typeof platformMcpSummarySchema>;
+export type PlatformBusinessToolSummary = z.infer<typeof platformBusinessToolSummarySchema>;
 export type PlatformAuditEvent = z.infer<typeof auditEventSchema>;
+export type PendingProcessTask = z.infer<typeof pendingProcessTaskSchema>;
+export type AgentConversationMessage = z.infer<typeof agentConversationMessageSchema>;
 export type ProcureFlowStage = z.infer<typeof procureFlowStageSchema>;
 export type ProcureFlowProcess = z.infer<typeof procureFlowProcessSchema>;
 
@@ -187,7 +351,7 @@ export type AgentEvent =
   | { type: "USER_MESSAGE"; message?: string }
   | { type: "USER_CONFIRMED"; confirmedBy: string; comment?: string }
   | { type: "USER_EDITED"; input: Record<string, unknown> }
-  | { type: "SAP_RESULT"; success: boolean; documentNumber?: string };
+  | { type: "SAP_RESULT"; success: boolean; documentNumber?: string; result?: SapActionResult };
 
 export type AgentDefinition<Process extends { id: string } = AgentProcess> = {
   agentKey: AgentKey;
@@ -216,6 +380,14 @@ export type ToolContext = {
   sapUser?: string;
   sapSystemId: string;
   sapClient: string;
+  sapSystem?: SapSystemConfigSummary;
+  llmProvider?: LlmProviderConfigSummary;
+  mockMode?: boolean;
+  writeEnabled?: boolean;
+  paymentExecutionEnabled?: boolean;
+  sapExecutor?: {
+    call(params: { functionName: string; payload: Record<string, unknown>; commit?: boolean }): Promise<SapActionResult>;
+  };
   confirmedBy?: string;
   dryRun?: boolean;
 };

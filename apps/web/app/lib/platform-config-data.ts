@@ -16,25 +16,33 @@ export const seedPlatformConfig: PlatformConfigSummary = {
     paymentExecutionEnabled: false,
     accountLabel: "SAP_DEV_AGENT",
     credentialRef: "mock-secret:sap-s4-dev-300",
-    allowedBapis: ["BAPI_PR_CREATE", "BAPI_PO_CREATE1", "BAPI_GOODSMVT_CREATE", "BAPI_TRANSACTION_COMMIT"],
+    allowedBapis: [
+      "BAPI_REQUISITION_CREATE",
+      "BAPI_PO_CREATE1",
+      "BAPI_GOODSMVT_CREATE",
+      "BAPI_INCOMINGINVOICE_CREATE",
+      "BAPI_TRANSACTION_COMMIT",
+      "Z_AGENT_PAYMENT_PROPOSAL_CREATE",
+      "Z_AGENT_PAYMENT_STATUS_QUERY"
+    ],
     active: true,
     lastHealthCheckStatus: "healthy"
   },
   llmProvider: {
-    llmProviderKey: "openai-compatible-default",
-    displayName: "OpenAI-compatible Provider",
+    llmProviderKey: "anthropic-compatible-default",
+    displayName: "Volc Ark Anthropic-compatible Provider",
     environment: "local",
-    providerType: "openai-compatible",
-    baseUrl: "https://api.openai.com/v1",
-    modelName: "openai-compatible-model",
-    modelOptions: ["openai-compatible-model", "gpt-4.1", "gpt-4o"],
-    apiKeyRef: "mock-secret:openai-compatible-default",
-    allowedUseCases: ["intent_understanding", "field_extraction", "follow_up", "sap_return_explanation"],
+    providerType: "anthropic-compatible",
+    baseUrl: "https://ark.cn-beijing.volces.com/api/coding",
+    modelName: "deepseek-v4-flash",
+    modelOptions: ["deepseek-v4-flash", "anthropic-compatible-model", "claude-sonnet", "claude-opus"],
+    apiKeyRef: "env:ARK_ANTHROPIC_API_KEY",
+    allowedUseCases: ["intent_understanding", "follow_up", "sap_return_explanation"],
     active: true,
     lastHealthCheckStatus: "healthy"
   },
   activeSapSystemKey: "s4-dev-300",
-  activeLlmProviderKey: "openai-compatible-default",
+  activeLlmProviderKey: "anthropic-compatible-default",
   sapSystems: [
     {
       systemKey: "s4-dev-300",
@@ -50,7 +58,15 @@ export const seedPlatformConfig: PlatformConfigSummary = {
       paymentExecutionEnabled: false,
       accountLabel: "SAP_DEV_AGENT",
       credentialRef: "mock-secret:sap-s4-dev-300",
-      allowedBapis: ["BAPI_PR_CREATE", "BAPI_PO_CREATE1", "BAPI_GOODSMVT_CREATE", "BAPI_TRANSACTION_COMMIT"],
+      allowedBapis: [
+        "BAPI_REQUISITION_CREATE",
+        "BAPI_PO_CREATE1",
+        "BAPI_GOODSMVT_CREATE",
+        "BAPI_INCOMINGINVOICE_CREATE",
+        "BAPI_TRANSACTION_COMMIT",
+        "Z_AGENT_PAYMENT_PROPOSAL_CREATE",
+        "Z_AGENT_PAYMENT_STATUS_QUERY"
+      ],
       active: true,
       lastHealthCheckStatus: "healthy"
     },
@@ -68,7 +84,15 @@ export const seedPlatformConfig: PlatformConfigSummary = {
       paymentExecutionEnabled: false,
       accountLabel: "SAP_TEST_AGENT",
       credentialRef: "mock-secret:sap-s4-test-600",
-      allowedBapis: ["BAPI_PR_CREATE", "BAPI_PO_CREATE1", "BAPI_GOODSMVT_CREATE", "BAPI_TRANSACTION_COMMIT"],
+      allowedBapis: [
+        "BAPI_REQUISITION_CREATE",
+        "BAPI_PO_CREATE1",
+        "BAPI_GOODSMVT_CREATE",
+        "BAPI_INCOMINGINVOICE_CREATE",
+        "BAPI_TRANSACTION_COMMIT",
+        "Z_AGENT_PAYMENT_PROPOSAL_CREATE",
+        "Z_AGENT_PAYMENT_STATUS_QUERY"
+      ],
       active: false,
       lastHealthCheckStatus: "warning"
     },
@@ -102,21 +126,21 @@ export const seedPlatformConfig: PlatformConfigSummary = {
       modelOptions: ["openai-compatible-model", "gpt-4.1", "gpt-4o"],
       apiKeyRef: "mock-secret:openai-compatible-default",
       allowedUseCases: ["intent_understanding", "field_extraction", "follow_up", "sap_return_explanation"],
-      active: true,
+      active: false,
       lastHealthCheckStatus: "healthy"
     },
     {
       llmProviderKey: "anthropic-compatible-default",
-      displayName: "Anthropic-compatible Provider",
+      displayName: "Volc Ark Anthropic-compatible Provider",
       environment: "local",
       providerType: "anthropic-compatible",
-      baseUrl: "https://api.anthropic.com",
-      modelName: "anthropic-compatible-model",
-      modelOptions: ["anthropic-compatible-model", "claude-sonnet", "claude-opus"],
-      apiKeyRef: "mock-secret:anthropic-compatible-default",
+      baseUrl: "https://ark.cn-beijing.volces.com/api/coding",
+      modelName: "deepseek-v4-flash",
+      modelOptions: ["deepseek-v4-flash", "anthropic-compatible-model", "claude-sonnet", "claude-opus"],
+      apiKeyRef: "env:ARK_ANTHROPIC_API_KEY",
       allowedUseCases: ["intent_understanding", "follow_up", "sap_return_explanation"],
-      active: false,
-      lastHealthCheckStatus: "unknown"
+      active: true,
+      lastHealthCheckStatus: "healthy"
     }
   ]
 };

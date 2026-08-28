@@ -1,0 +1,21 @@
+{
+  "agentKey": "procure-flow",
+  "toolName": "verify_invoice",
+  "label": "发票校验",
+  "stage": "IV",
+  "intent": "write",
+  "riskLevel": "high",
+  "defaultExecution": "confirm",
+  "requiresHumanConfirmation": true,
+  "commitRequired": true,
+  "reviewedFor": "dev-sandbox-write-validation",
+  "input": {
+    "invoiceNumber": "INV-DEV-0001",
+    "purchaseOrderNumber": "4500001234",
+    "purchaseOrderItem": "00010",
+    "amount": 7140,
+    "currency": "EUR",
+    "quantity": 5,
+    "unit": "EA"
+  }
+}

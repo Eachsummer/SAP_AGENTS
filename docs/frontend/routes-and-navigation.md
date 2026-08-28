@@ -69,6 +69,7 @@ Payment screens must use proposal/status language. They must not offer direct re
 Admin navigation includes:
 
 - platform configuration center at `/admin`
+- horizontal configuration tabs: overview, SAP systems, LLM services, connection/preflight, and Phase 4 acceptance
 - SAP environment cards for DEV 300, TEST 600, and PROD 800
 - active SAP environment switcher
 - SAP system detail
@@ -85,6 +86,7 @@ Admin navigation includes:
 - Memory Policy visibility and LLM visibility classes
 - MCP Adapter visibility with safe exposed tool summaries
 - Business Tool boundary visibility
+- Business Tool input/output testing is managed here rather than duplicated under `/admin`
 
 SAP and LLM credential values are never shown in plaintext. The UI displays only credential status, secret provider, secret reference, last health check, and owner team.
 

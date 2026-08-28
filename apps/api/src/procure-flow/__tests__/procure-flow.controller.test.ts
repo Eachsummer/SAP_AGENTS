@@ -1,3 +1,4 @@
+import { GoneException } from "@nestjs/common";
 import { describe, expect, it } from "vitest";
 import { ProcureFlowController } from "../procure-flow.controller.js";
 
@@ -6,18 +7,17 @@ describe("ProcureFlow API route", () => {
     expect(Reflect.getMetadata("path", ProcureFlowController)).toBe("procure-flow-processes");
   });
 
-  it("keeps the ProcureFlow convenience route able to create a process", async () => {
+  it("returns 410 for every legacy ProcureFlow operation", async () => {
     const controller = new ProcureFlowController({
-      create: async (message: string, domainAccount?: string) => ({
-        id: "PF-1",
-        agentKey: "procure-flow",
-        message,
-        domainAccount
-      })
+      create: async () => ({ id: "unexpected" })
     } as never);
 
-    const process = await controller.create({ message: "创建采购申请", domainAccount: "corp\\demo.user" });
-
-    expect(process.agentKey).toBe("procure-flow");
+    expect(() => controller.create({ message: "创建采购申请", domainAccount: "corp\\demo.user" }))
+      .toThrow(GoneException);
+    expect(() => controller.list()).toThrow(GoneException);
+    expect(() => controller.get("PF-1")).toThrow(GoneException);
+    expect(() => controller.confirm("PF-1", { confirmedBy: "corp\\procure.user" }))
+      .toThrow(GoneException);
+    expect(() => controller.advance("PF-1")).toThrow(GoneException);
   });
 });

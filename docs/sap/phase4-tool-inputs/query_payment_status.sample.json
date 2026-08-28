@@ -1,0 +1,16 @@
+{
+  "agentKey": "procure-flow",
+  "toolName": "query_payment_status",
+  "label": "查询付款状态",
+  "stage": "PAYMENT",
+  "intent": "read",
+  "riskLevel": "low",
+  "defaultExecution": "auto",
+  "requiresHumanConfirmation": false,
+  "commitRequired": false,
+  "reviewedFor": "dev-sandbox-real-smoke",
+  "input": {
+    "vendor": "100012",
+    "proposalId": "PAY-PROP-2026-0001"
+  }
+}

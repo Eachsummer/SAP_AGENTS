@@ -5,6 +5,7 @@ This directory contains the project documentation for the SAP Agent Platform and
 ## Start Here
 
 - [Internal AI Pilot Brief](product/internal-ai-pilot-brief.md): 内部 AI 试点综合说明，覆盖业务价值、技术路线、SAP 集成、部署方式和实施路径。
+- [采购到付款资料索引](product/procure-to-pay-materials-index.md): ProcureFlow 采购到付款功能的产品、Agent、SAP 集成、前端原型和验证样例资料入口。
 - [Platform PRD](product/platform-prd.md): product goals, users, MVP scope, and platform success criteria.
 - [ProcureFlow PRD](product/procure-flow-prd.md): procurement-to-payment user journey, AI responsibilities, and acceptance criteria.
 - [Architecture Overview](architecture/overview.md): platform layers, runtime flow, and module boundaries.
@@ -44,6 +45,7 @@ This directory contains the project documentation for the SAP Agent Platform and
 - [Business Tool Contract](agent/tool-contract.md): check/execute, idempotency, retry, and error contract.
 - [SOAP/RFC API Reference](sap/soap-rfc-api-ref.md): `/sap/bc/soap/rfc` article summary and interface reference.
 - [SAP Integration Runbook](sap/integration-runbook.md): DEV/Sandbox setup and validation checklist.
+- [Phase 4 Tool Validation Checklist](sap/phase4-tool-validation-checklist.md): ordered real SAP Business Tool smoke checklist, including admin-only `/sap-health`, `/sap-write-preflight`, `/sap-tool-smoke`, and `npm run phase4:completion:audit` closure validation.
 - [SAP Landscape](integration/sap-landscape.md): S/4HANA 1709/2021 landscape recording template.
 - [SAP Mock Strategy](integration/sap-mock-strategy.md): mock success, warning, error, timeout, and commit simulation rules.
 - [Master Data Dependencies](integration/master-data.md): material, supplier, organization, tax, and payment-term dependencies.
@@ -56,7 +58,7 @@ This directory contains the project documentation for the SAP Agent Platform and
 - [Accessibility](frontend/accessibility.md): keyboard, mobile, status, and confirmation usability rules.
 - [Frontend Design System](frontend/design-system.md): visual style, interaction rules, and prototype references.
 
-Phase 3 also includes a planned admin governance route at `/admin/platform-capabilities` for Memory Management, Skill Registry, MCP Adapter, Agent Registry, and Business Tool boundary visibility. These capabilities must not remain documentation-only once the platform is presented as an administrator-facing runtime.
+Phase 3 includes an admin governance route at `/admin/platform-capabilities` for Memory Management, Skill Registry, MCP Adapter, Agent Registry, and Business Tool boundary visibility. These capabilities are visible in the Web portal and should not remain documentation-only as the platform evolves.
 
 ## CI/CD And Deployment
 
@@ -69,6 +71,7 @@ Phase 3 also includes a planned admin governance route at `/admin/platform-capab
 ## Governance And Operations
 
 - [Permissions and Audit](security/permissions-and-audit.md): identity mapping, human confirmation, and audit constraints.
+- [Roles and Access Control](security/roles-and-access-control.md): mock admin/user login, route access, and backend admin API role checks.
 - [Audit and Compliance](security/audit-and-compliance.md): target compliance evidence and retention expectations.
 - [Secrets Management](security/secrets-management.md): SAP, OpenAI, database, Redis, and CI secret handling.
 - [Data Classification](security/data-classification.md): business, technical, SAP XML, and AI interaction data classes.

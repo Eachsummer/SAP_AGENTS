@@ -1,4 +1,9 @@
-import type { LlmProviderConfigSummary, PlatformConfigSummary, SapSystemConfigSummary } from "@sap-agents/shared";
+import {
+  platformConfigSummarySchema,
+  type LlmProviderConfigSummary,
+  type PlatformConfigSummary,
+  type SapSystemConfigSummary
+} from "@sap-agents/shared";
 
 export const mockSapSystemSummaries: SapSystemConfigSummary[] = [
   {
@@ -15,7 +20,15 @@ export const mockSapSystemSummaries: SapSystemConfigSummary[] = [
     paymentExecutionEnabled: false,
     accountLabel: "SAP_DEV_AGENT",
     credentialRef: "mock-secret:sap-s4-dev-300",
-    allowedBapis: ["BAPI_PR_CREATE", "BAPI_PO_CREATE1", "BAPI_GOODSMVT_CREATE", "BAPI_TRANSACTION_COMMIT"],
+    allowedBapis: [
+      "BAPI_REQUISITION_CREATE",
+      "BAPI_PO_CREATE1",
+      "BAPI_GOODSMVT_CREATE",
+      "BAPI_INCOMINGINVOICE_CREATE",
+      "BAPI_TRANSACTION_COMMIT",
+      "Z_AGENT_PAYMENT_PROPOSAL_CREATE",
+      "Z_AGENT_PAYMENT_STATUS_QUERY"
+    ],
     active: true,
     lastHealthCheckStatus: "healthy"
   },
@@ -33,7 +46,15 @@ export const mockSapSystemSummaries: SapSystemConfigSummary[] = [
     paymentExecutionEnabled: false,
     accountLabel: "SAP_TEST_AGENT",
     credentialRef: "mock-secret:sap-s4-test-600",
-    allowedBapis: ["BAPI_PR_CREATE", "BAPI_PO_CREATE1", "BAPI_GOODSMVT_CREATE", "BAPI_TRANSACTION_COMMIT"],
+    allowedBapis: [
+      "BAPI_REQUISITION_CREATE",
+      "BAPI_PO_CREATE1",
+      "BAPI_GOODSMVT_CREATE",
+      "BAPI_INCOMINGINVOICE_CREATE",
+      "BAPI_TRANSACTION_COMMIT",
+      "Z_AGENT_PAYMENT_PROPOSAL_CREATE",
+      "Z_AGENT_PAYMENT_STATUS_QUERY"
+    ],
     active: false,
     lastHealthCheckStatus: "warning"
   },
@@ -73,21 +94,23 @@ export const mockLlmProviderSummaries: LlmProviderConfigSummary[] = [
   },
   {
     llmProviderKey: "anthropic-compatible-default",
-    displayName: "Anthropic-compatible Provider",
+    displayName: "Volc Ark Anthropic-compatible Provider",
     environment: "local",
     providerType: "anthropic-compatible",
-    baseUrl: "https://api.anthropic.com",
-    modelName: "anthropic-compatible-model",
-    modelOptions: ["anthropic-compatible-model", "claude-sonnet", "claude-opus"],
-    apiKeyRef: "mock-secret:anthropic-compatible-default",
+    baseUrl: "https://ark.cn-beijing.volces.com/api/coding",
+    modelName: "deepseek-v4-flash",
+    modelOptions: ["deepseek-v4-flash", "anthropic-compatible-model", "claude-sonnet", "claude-opus"],
+    apiKeyRef: "env:ARK_ANTHROPIC_API_KEY",
     allowedUseCases: ["intent_understanding", "follow_up", "sap_return_explanation"],
     active: false,
-    lastHealthCheckStatus: "unknown"
+    lastHealthCheckStatus: "healthy"
   }
 ];
 
 let activeSapSystemKey = "s4-dev-300";
-let activeLlmProviderKey = "openai-compatible-default";
+let activeLlmProviderKey = "anthropic-compatible-default";
+
+const defaultSnapshot = buildSummary();
 
 export function getMockSapSystemSummaries() {
   return mockSapSystemSummaries.map((system) => ({ ...system, active: system.systemKey === activeSapSystemKey }));
@@ -114,14 +137,73 @@ export function activateMockLlmProvider(providerKey: string, modelName?: string)
   return true;
 }
 
+export function updateMockSapSystem(systemKey: string, patch: Partial<SapSystemConfigSummary>) {
+  const system = mockSapSystemSummaries.find((item) => item.systemKey === systemKey);
+  if (!system) return false;
+
+  const safePatch = { ...patch };
+  delete safePatch.systemKey;
+  delete safePatch.active;
+
+  Object.assign(system, safePatch);
+
+  if (system.environment === "production") {
+    system.writeEnabled = false;
+    system.paymentExecutionEnabled = false;
+  } else {
+    system.paymentExecutionEnabled = false;
+  }
+
+  return true;
+}
+
+export function updateMockLlmProvider(providerKey: string, patch: Partial<LlmProviderConfigSummary>) {
+  const provider = mockLlmProviderSummaries.find((item) => item.llmProviderKey === providerKey);
+  if (!provider) return false;
+
+  const safePatch = { ...patch };
+  delete safePatch.llmProviderKey;
+  delete safePatch.active;
+
+  Object.assign(provider, safePatch);
+  if (patch.modelName?.trim()) {
+    provider.modelName = patch.modelName.trim();
+    provider.modelOptions = Array.from(new Set([...(provider.modelOptions ?? []), provider.modelName]));
+  }
+
+  return true;
+}
+
 export function getMockPlatformConfigSummary(): PlatformConfigSummary {
+  return buildSummary();
+}
+
+export function createDefaultPlatformConfigSummary(): PlatformConfigSummary {
+  return cloneSummary(defaultSnapshot);
+}
+
+export function setMockPlatformConfigSummary(summary: PlatformConfigSummary) {
+  const sanitized = platformConfigSummarySchema.parse(summary);
+  const sapSystems = sanitized.sapSystems?.length ? sanitized.sapSystems : [sanitized.sapSystem];
+  const llmProviders = sanitized.llmProviders?.length ? sanitized.llmProviders : [sanitized.llmProvider];
+  activeSapSystemKey = sanitized.activeSapSystemKey ?? sanitized.sapSystem.systemKey;
+  activeLlmProviderKey = sanitized.activeLlmProviderKey ?? sanitized.llmProvider.llmProviderKey;
+  mockSapSystemSummaries.splice(0, mockSapSystemSummaries.length, ...sapSystems.map((item) => ({ ...item })));
+  mockLlmProviderSummaries.splice(0, mockLlmProviderSummaries.length, ...llmProviders.map((item) => ({ ...item })));
+}
+
+export function resetMockPlatformConfig() {
+  setMockPlatformConfigSummary(defaultSnapshot);
+}
+
+function buildSummary(): PlatformConfigSummary {
   const sapSystems = getMockSapSystemSummaries();
   const llmProviders = getMockLlmProviderSummaries();
   const sapSystem = sapSystems.find((system) => system.active) ?? sapSystems[0];
   const llmProvider = llmProviders.find((provider) => provider.active) ?? llmProviders[0];
 
   return {
-    mockMode: true,
+    mockMode: sapSystem.useMockTools,
     sapSystem,
     llmProvider,
     activeSapSystemKey: sapSystem.systemKey,
@@ -129,4 +211,8 @@ export function getMockPlatformConfigSummary(): PlatformConfigSummary {
     sapSystems,
     llmProviders
   };
+}
+
+function cloneSummary(summary: PlatformConfigSummary) {
+  return platformConfigSummarySchema.parse(JSON.parse(JSON.stringify(summary)));
 }

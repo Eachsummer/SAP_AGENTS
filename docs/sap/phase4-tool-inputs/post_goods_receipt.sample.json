@@ -1,0 +1,19 @@
+{
+  "agentKey": "procure-flow",
+  "toolName": "post_goods_receipt",
+  "label": "收货过账",
+  "stage": "GR",
+  "intent": "write",
+  "riskLevel": "high",
+  "defaultExecution": "confirm",
+  "requiresHumanConfirmation": true,
+  "commitRequired": true,
+  "reviewedFor": "dev-sandbox-write-validation",
+  "input": {
+    "purchaseOrderNumber": "4500001234",
+    "material": "HT-1000",
+    "quantity": 5,
+    "plant": "1000",
+    "storageLocation": "0001"
+  }
+}

@@ -1,6 +1,6 @@
-import ProcessDetailClient from "./process-detail-client";
+import { redirect } from "next/navigation";
 
 export default async function ProcessDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  return <ProcessDetailClient id={id} />;
+  redirect(`/agents/procure-flow/processes/${id}`);
 }

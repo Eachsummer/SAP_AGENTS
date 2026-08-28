@@ -1,6 +1,6 @@
-import SapResultClient from "./sap-result-client";
+import { redirect } from "next/navigation";
 
 export default async function SapResultPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  return <SapResultClient id={id} />;
+  redirect(`/agents/procure-flow/processes/${id}`);
 }

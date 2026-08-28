@@ -2,12 +2,20 @@
 
 import Link from "next/link";
 import { CheckCircle2, ShieldCheck } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ProcureFlowProcess } from "@sap-agents/shared";
 import { PlatformTopbar } from "../../../components/platform-shell";
-import { ExecutionConsole, StageTimeline } from "../../../components/procure-flow-widgets";
-import { completeCurrentStageForDemo, seedProcess, stageMeta } from "../../../lib/procure-flow-data";
-import { confirmProcess, getProcess, loadLocalProcess, persistProcess } from "../../../lib/platform-api";
+import { StageTimeline } from "../../../components/procure-flow-widgets";
+import { completeCurrentStageForDemo, getStageDraftFields, seedProcess, stageMeta } from "../../../lib/procure-flow-data";
+import {
+  confirmProcess,
+  createConfirmationRequest,
+  describePlatformApiError,
+  getProcess,
+  loadLocalProcess,
+  PlatformApiError,
+  type ConfirmationRequest
+} from "../../../lib/platform-api";
 import "../../../portal.css";
 
 export default function ConfirmClient({ id }: { id: string }) {
@@ -15,34 +23,48 @@ export default function ConfirmClient({ id }: { id: string }) {
   const [comment, setComment] = useState("确认由本人负责执行该高影响动作。");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("等待确认");
+  const confirmationRequestRef = useRef<ConfirmationRequest | null>(null);
 
   useEffect(() => {
     if (id === seedProcess.id) {
-      setProcess(loadLocalProcess(id));
+      setProcess(loadLocalProcess(id) ?? seedProcess);
       return;
     }
     getProcess(id)
       .then(setProcess)
-      .catch(() => setProcess(loadLocalProcess(id)));
+      .catch((error: unknown) => {
+        if (error instanceof PlatformApiError && error.network) {
+          const local = loadLocalProcess(id);
+          if (local) setProcess(local);
+        }
+      });
   }, [id]);
 
   const current = process.stages[process.currentStage];
   const waiting = process.currentStatus === "WaitingUser" && current?.confirmation?.status === "pending";
+  const preview = current?.confirmation?.preview ?? current?.input ?? {};
+  const fieldLabels = new Map(getStageDraftFields(process.currentStage).map((field) => [field.key, field.label]));
+
+  useEffect(() => {
+    confirmationRequestRef.current = null;
+  }, [process.id, process.currentStage, current?.confirmation?.previewVersion]);
 
   async function runConfirm() {
     setBusy(true);
     try {
       if (process.id === seedProcess.id) {
-        const local = persistProcess(completeCurrentStageForDemo(process));
+        const local = completeCurrentStageForDemo(process);
         setProcess(local);
         setNotice(`${local.currentStage} 已本地确认完成。`);
         return;
       }
-      const next = await confirmProcess(process.id, { confirmedBy: "corp\\demo.user", comment });
+      const request = confirmationRequestRef.current ?? createConfirmationRequest(process, { comment });
+      confirmationRequestRef.current = request;
+      const next = await confirmProcess(process.id, request);
       setProcess(next);
-      setNotice(`${next.currentStage} 已完成，SAP RETURN 已记录。`);
-    } catch {
-      setNotice("确认失败：请检查 API 是否启动，或流程是否仍处于 WaitingUser。");
+      setNotice(`${stageMeta[next.currentStage].label}已完成，处理结果已记录。`);
+    } catch (error) {
+      setNotice(`${describePlatformApiError(error, "确认执行")} 当前流程状态未改变。`);
     } finally {
       setBusy(false);
     }
@@ -54,10 +76,10 @@ export default function ConfirmClient({ id }: { id: string }) {
       <section className="page-heading">
         <div>
           <h1>高影响动作，先确认再执行</h1>
-          <p>确认页负责权责边界。前端不展示裸 BAPI/RFC，也不允许通过聊天绕过人工确认。</p>
+          <p>请先核对本次操作的业务影响。确认记录会随流程保留，重要操作不能跳过人工确认。</p>
         </div>
-        <Link className="secondary-action" href={`/processes/${process.id}`}>
-          返回详情
+        <Link className="secondary-action" href={`/agents/procure-flow/processes/${process.id}`}>
+          返回采购工作台
         </Link>
       </section>
       <section className="workspace confirm-workspace">
@@ -71,7 +93,14 @@ export default function ConfirmClient({ id }: { id: string }) {
             </div>
             <div className="draft-box">
               <span className="small-label">提交前预览</span>
-              <pre>{JSON.stringify(current?.confirmation?.preview ?? current?.input ?? {}, null, 2)}</pre>
+              <div className="draft-field-list">
+                {Object.entries(preview).map(([key, value]) => (
+                  <div className="draft-field-row" key={key}>
+                    <span>{fieldLabels.get(key) ?? "业务信息"}</span>
+                    <strong>{formatPreviewValue(value)}</strong>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </section>
@@ -97,9 +126,14 @@ export default function ConfirmClient({ id }: { id: string }) {
               </Link>
             ) : null}
           </div>
-          <ExecutionConsole process={process} />
         </aside>
       </section>
     </main>
   );
+}
+
+function formatPreviewValue(value: unknown) {
+  if (value === null || value === undefined || value === "") return "待补充";
+  if (typeof value === "boolean") return value ? "是" : "否";
+  return String(value);
 }

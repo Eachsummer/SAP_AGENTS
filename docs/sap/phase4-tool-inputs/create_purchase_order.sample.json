@@ -1,0 +1,19 @@
+{
+  "agentKey": "procure-flow",
+  "toolName": "create_purchase_order",
+  "label": "创建采购订单",
+  "stage": "PO",
+  "intent": "write",
+  "riskLevel": "medium",
+  "defaultExecution": "auto",
+  "requiresHumanConfirmation": false,
+  "commitRequired": true,
+  "reviewedFor": "dev-sandbox-write-validation",
+  "input": {
+    "vendor": "100012",
+    "material": "HT-1000",
+    "quantity": 5,
+    "plant": "1000",
+    "deliveryDate": "2026-08-14"
+  }
+}

@@ -19,60 +19,71 @@ export type AiInsight = {
 };
 
 export const stageMeta: Record<ProcureFlowStageName, { label: string; description: string }> = {
-  PR: { label: "采购申请", description: "AI 抽取需求并创建 PR 草稿" },
-  PO: { label: "采购订单", description: "根据 PR 和供应商信息推进 PO" },
-  GR: { label: "收货", description: "影响库存，默认人工确认" },
-  IV: { label: "发票校验", description: "三单匹配，默认人工确认" },
+  PR: { label: "采购申请", description: "理解采购需求并生成可修改的申请草稿" },
+  PO: { label: "采购订单", description: "核对供应商、价格和交期后生成订单" },
+  GR: { label: "收货", description: "核对实收数量和库存影响后确认收货" },
+  IV: { label: "发票校验", description: "核对订单、收货和发票之间的差异" },
   PAYMENT: { label: "付款建议", description: "只生成建议和跟踪状态" }
 };
 
 export const agentCatalog = [
   {
     agentKey: "procure-flow",
-    name: "SAP ProcureFlow Agent",
+    name: "采购到付款助手",
     title: "采购到付款",
-    status: "已接入",
+    status: "当前示例",
     risk: "中高",
-    description: "覆盖 PR、PO、GR、IV、付款建议/状态跟踪，是平台第一个完整业务 Agent。"
+    description: "覆盖采购申请、采购订单、收货、发票校验和付款建议，是平台首个可用应用。"
   },
   {
     agentKey: "inventory",
-    name: "Inventory Agent",
+    name: "库存协同助手",
     title: "库存协同",
-    status: "规划中",
+    status: "后续扩展",
     risk: "中",
-    description: "后续用于库存查询、补货建议和异常库存解释。"
+    description: "计划支持库存查询、补货建议和异常库存解释。"
   },
   {
     agentKey: "sales-order",
-    name: "Sales Order Agent",
+    name: "销售订单助手",
     title: "销售订单",
-    status: "规划中",
+    status: "后续扩展",
     risk: "中",
-    description: "后续用于订单状态查询、交期解释和销售流程协同。"
+    description: "计划支持订单状态查询、交期解释和销售流程协同。"
   },
   {
     agentKey: "finance",
-    name: "Finance Agent",
+    name: "财务协同助手",
     title: "财务协同",
-    status: "规划中",
+    status: "后续扩展",
     risk: "高",
-    description: "后续用于凭证查询、差异解释和财务流程辅助。"
+    description: "计划支持凭证查询、差异解释和财务流程辅助。"
+  },
+  {
+    agentKey: "master-data",
+    name: "主数据助手",
+    title: "主数据维护",
+    status: "后续扩展",
+    risk: "中",
+    description: "计划支持物料、供应商和业务主数据的检查与维护协同。"
   }
 ];
 
 export const seedProcess: ProcureFlowProcess = {
-  id: "PF-DEMO-20260604",
+  id: "PF-20260604",
+  revision: 0,
   agentKey: "procure-flow",
   agentDisplayName: "SAP ProcureFlow Agent",
   requester: { domainAccount: "corp\\demo.user", sapUser: "SAP_AGENT_DEMO" },
   userMessage: "为物料 HT-1000 创建采购申请，数量 5，工厂 1000，交期 2026-06-15",
   currentStage: "GR",
   currentStatus: "WaitingUser",
+  overallStatus: "NeedsConfirmation",
   stages: {
     PR: {
       stage: "PR",
       status: "Done",
+      inputVersion: 0,
       input: { material: "HT-1000", quantity: 5, plant: "1000", deliveryDate: "2026-06-15" },
       missingFields: [],
       selectedTool: "create_purchase_requisition",
@@ -89,6 +100,7 @@ export const seedProcess: ProcureFlowProcess = {
     PO: {
       stage: "PO",
       status: "Done",
+      inputVersion: 0,
       input: { vendor: "V1000", material: "HT-1000", quantity: 5, plant: "1000", purchaseRequisitionNumber: "1000000010" },
       missingFields: [],
       selectedTool: "create_purchase_order",
@@ -105,6 +117,7 @@ export const seedProcess: ProcureFlowProcess = {
     GR: {
       stage: "GR",
       status: "WaitingUser",
+      inputVersion: 0,
       input: { purchaseOrderNumber: "4500001234", material: "HT-1000", quantity: 5, plant: "1000", storageLocation: "0001" },
       missingFields: [],
       selectedTool: "post_goods_receipt",
@@ -119,6 +132,7 @@ export const seedProcess: ProcureFlowProcess = {
       confirmation: {
         status: "pending",
         requiredReason: "GR affects inventory and needs user responsibility confirmation",
+        previewVersion: 0,
         preview: { movementType: "101", purchaseOrderNumber: "4500001234", quantity: 5 }
       },
       sapResult: null
@@ -156,6 +170,7 @@ export const seedProcess: ProcureFlowProcess = {
       lastHealthCheckStatus: "healthy"
     }
   },
+  conversationMessages: [],
   auditLog: ["2026-06-04 PR.Done", "2026-06-04 PO.Done", "2026-06-04 GR.WaitingUser"],
   createdAt: "2026-06-04T09:00:00.000Z",
   updatedAt: "2026-06-04T09:10:00.000Z"
@@ -174,6 +189,20 @@ export function getCurrentTool(process: ProcureFlowProcess) {
 export function getProcessCompletion(process: ProcureFlowProcess) {
   const done = procureFlowStages.filter((stage) => process.stages[stage]?.status === "Done").length;
   return Math.round((done / procureFlowStages.length) * 100);
+}
+
+export function getBusinessErrorSummary(process: ProcureFlowProcess) {
+  const messages = process.stages[process.currentStage]?.sapResult?.messages.map((message) => message.message).join(" ") ?? "";
+  if (/permission|authorization|not authorized|权限/i.test(messages)) {
+    return "当前账号缺少完成该业务动作所需的权限，请联系流程负责人处理。";
+  }
+  if (/timeout|network|connection|连接|超时/i.test(messages)) {
+    return "业务系统暂时未返回结果。当前草稿已保留，请稍后重新检查。";
+  }
+  if (/master data|vendor|material|主数据|供应商|物料/i.test(messages)) {
+    return "相关主数据未通过业务检查，请核对物料、供应商或组织信息。";
+  }
+  return "当前业务动作未完成。请根据页面提示修正草稿后重新检查；技术详情仅管理员可查看。";
 }
 
 export function getStageDraftFields(stage: ProcureFlowStageName): StageDraftField[] {
@@ -200,9 +229,7 @@ export function applyStageDraftAdjustment(
       ...process.stages,
       [stage]: {
         ...current,
-        input: nextInput,
-        validation: current.validation ? { ...current.validation, preview: nextInput } : current.validation,
-        confirmation: current.confirmation ? { ...current.confirmation, preview: nextInput } : current.confirmation
+        input: nextInput
       }
     },
     context: {
@@ -222,26 +249,38 @@ export function applyStageDraftAdjustment(
   };
 }
 
+export function createStageDraftDisplay(
+  process: ProcureFlowProcess,
+  stage: ProcureFlowStageName,
+  fields: Record<string, unknown>
+) {
+  return {
+    ...(process.stages[stage]?.input ?? {}),
+    ...fields
+  };
+}
+
 export function getAiInsight(process: ProcureFlowProcess): AiInsight {
   const stage = process.stages[process.currentStage];
-  const completed = ["已识别采购到付款流程意图"];
+  const completed = ["已理解采购到付款业务需求"];
   const waitingForUser: string[] = [];
+  const fieldLabels = new Map(getStageDraftFields(process.currentStage).map((field) => [field.key, field.label]));
 
   if (stage?.input && Object.keys(stage.input).length > 0) {
-    completed.push("已抽取关键业务字段");
+    completed.push("已整理关键业务信息");
   }
   if (stage?.selectedTool) {
-    completed.push(`已准备业务 Tool：${stage.selectedTool}`);
+    completed.push("已准备下一步业务处理");
   }
   if (stage?.validation?.ready) {
     completed.push("已完成主数据与风险检查");
   }
   if (stage?.sapResult?.success) {
-    completed.push("已写入 SAP mock 并解析 RETURN");
+    completed.push("已记录业务结果并生成说明");
   }
 
   if (stage?.missingFields && stage.missingFields.length > 0) {
-    waitingForUser.push(`请补充：${stage.missingFields.join("、")}`);
+    waitingForUser.push(`请补充：${stage.missingFields.map((field) => fieldLabels.get(field) ?? "必要业务信息").join("、")}`);
   }
   if (process.currentStatus === "WaitingUser") {
     waitingForUser.push(waitingMessageByStage[process.currentStage]);
@@ -394,10 +433,10 @@ const draftFieldsByStage: Record<ProcureFlowStageName, StageDraftField[]> = {
     { key: "amount", label: "发票金额", kind: "money", helper: "含税或按当前规则" },
     { key: "taxAmount", label: "税额", kind: "money", helper: "用于三单匹配" },
     { key: "taxCode", label: "税码", kind: "text", helper: "如 J1" },
-    { key: "matchDifference", label: "匹配差异", kind: "money", helper: "PO/GR/Invoice 差异" }
+    { key: "matchDifference", label: "匹配差异", kind: "money", helper: "采购订单、收货与发票差异" }
   ],
   PAYMENT: [
-    { key: "proposalAmount", label: "建议付款金额", kind: "money", helper: "仅付款建议，不执行真实付款" },
+    { key: "proposalAmount", label: "建议付款金额", kind: "money", helper: "仅生成建议，付款由财务流程处理" },
     { key: "paymentDate", label: "建议付款日期", kind: "date", helper: "用于付款建议" },
     { key: "paymentTerms", label: "付款条件", kind: "text", helper: "如 N30" },
     { key: "blockReason", label: "冻结/释放说明", kind: "text", helper: "说明阻塞或释放原因" }
@@ -413,10 +452,10 @@ const waitingMessageByStage: Record<ProcureFlowStageName, string> = {
 };
 
 function nextActionByStatus(process: ProcureFlowProcess) {
-  if (process.currentStatus === "Collecting") return "补充缺失字段后，AI 会重新校验草稿。";
-  if (process.currentStatus === "Checking") return "等待 AI 完成主数据、风险和权限检查。";
+  if (process.currentStatus === "Collecting") return "补充缺失信息后，系统会重新检查草稿。";
+  if (process.currentStatus === "Checking") return "正在检查主数据、风险和操作权限。";
   if (process.currentStatus === "WaitingUser") return `确认或调整${stageMeta[process.currentStage].label}草稿，然后再执行。`;
-  if (process.currentStatus === "Running") return "Agent 正在执行业务 Tool，请等待 SAP mock 返回。";
+  if (process.currentStatus === "Running") return "业务操作正在处理中，请勿重复提交。";
   if (process.currentStatus === "Done") {
     return process.currentStage === "PAYMENT" ? "查看付款建议状态和后续跟踪建议。" : "可以推进到下一业务阶段。";
   }

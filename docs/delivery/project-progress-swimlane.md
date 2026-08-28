@@ -15,8 +15,9 @@ Current status:
 Phase 0: PRD / architecture / prototype baseline -> Done
 Phase 1: Platform Mock API -> Done
 Phase 2: ProcureFlow Mock Flow -> Done
-Phase 3: Web Portal Implementation -> In Progress
-Next recommended work: frontend platform capabilities governance page, API error states, Prisma persistence smoke in Docker, and SAP DEV/Sandbox preparation
+Phase 3: Web Portal Implementation -> Done
+Phase 4: SAP DEV/Sandbox Integration -> Active
+Next recommended work: connect DEV/Sandbox endpoint credentials, run first read-only Tool smoke, then validate approved write Tools one by one
 ```
 
 The project should not be built as a simple serial chain of `PRD -> frontend -> backend`. The safer order is:
@@ -39,8 +40,8 @@ Frontend and backend can move in parallel, but both must share the same PRD, pro
 | Phase 0: PRD / Architecture / Prototype Baseline | Done | Freeze MVP scope and production-facing boundaries | PRD, internal pilot brief, architecture, prototype, video, system config, Docker baseline, and delivery docs exist |
 | Phase 1: Platform Mock API | Done | Establish platform runtime contract | `/agent-processes`, Agent Registry, Process Service, SAP/LLM config mock, confirmation, and mock process work |
 | Phase 2: ProcureFlow Mock Flow | Done | Run full PR to Payment proposal/status flow without real SAP | PR/PO/GR/IV/Payment proposal mock Tools and state transitions pass tests |
-| Phase 3: Web Portal Implementation | In Progress | Turn prototype into real Next.js pages | Platform workbench, Agent catalog, process list, ProcureFlow, confirmation, result, admin config, and platform capabilities pages use API contracts |
-| Phase 4: SAP DEV/Sandbox Integration | Planned | Validate non-production SAP connectivity | `/sap/bc/soap/rfc`, BAPI/RFC mapping, RETURN parsing, and COMMIT behavior have smoke evidence |
+| Phase 3: Web Portal Implementation | Done | Turn prototype into real Next.js pages | Platform workbench, Agent catalog, process list, ProcureFlow, confirmation, result, admin config, platform capabilities, login, and role access use API contracts |
+| Phase 4: SAP DEV/Sandbox Integration | Active | Validate non-production SAP connectivity | `/sap/bc/soap/rfc`, BAPI/RFC mapping, RETURN parsing, and COMMIT behavior have smoke evidence |
 | Phase 5: Governance / CI/CD / Deployment | Planned | Harden controlled pilot operation | Agent eval, CI/CD, Docker build, observability, audit, security, and rollback gates are active |
 | Phase 6: Pilot Review / Multi-Agent Expansion | Planned | Decide scale-up path | Pilot evidence is reviewed and next SAP Agent candidates are prioritized |
 
@@ -183,7 +184,7 @@ Current evidence:
 
 ### Phase 3: Web Portal Implementation
 
-Status: In Progress.
+Status: Done.
 
 Goal: turn the prototype into real Next.js pages.
 
@@ -203,6 +204,9 @@ Deliverables:
 Current evidence:
 
 - Next.js platform workbench exists at `/`.
+- Mock login exists at `/login` with administrator and ordinary user roles.
+- Ordinary users can use business workbench/process/result pages but cannot access `/admin` or `/admin/platform-capabilities`.
+- Backend platform configuration and platform capability APIs require an administrator role header.
 - Unified process list exists at `/processes`.
 - ProcureFlow detail, confirmation, and SAP result pages exist under `/processes/:id`, `/processes/:id/confirm`, and `/sap-results/:id`.
 - Admin-safe configuration summary exists at `/admin`.
@@ -213,13 +217,13 @@ Current evidence:
 - API services now persist process snapshots through a platform `AgentProcessStore` boundary with both in-memory and Prisma/PostgreSQL implementations.
 - Docker Compose can run the API with `AGENT_PROCESS_STORE=prisma` and initialize the snapshot schema through Prisma.
 - Memory Manager, Skill Registry, and MCP Adapter have lightweight platform code skeletons and architecture documents.
+- Platform Capabilities API and Web page exist at `/platform-capabilities` and `/admin/platform-capabilities`.
+- Browser QA verifies login redirect, ordinary-user admin denial, administrator admin access, ProcureFlow access, and no console errors.
+- `npm test`, `npm run typecheck`, and `npm run build` pass with the Phase 3 route set, including middleware.
 
 Remaining Phase 3 frontend work:
 
-- Add `/admin/platform-capabilities` as a read-only governance view for Agent Registry, Skill Registry, Memory Policy, MCP Adapter, and Business Tool boundaries.
-- Show ProcureFlow skills and allowed business tools without exposing raw BAPI/RFC names.
-- Show MCP as planned/disabled/safe exposure status, not as an arbitrary interface execution console.
-- Show Memory visibility policy, including `llm_allowed`, `redacted_required`, and `audit_only`.
+- None for the current MVP. New frontend changes should be tracked as Phase 4 support work or Phase 5 hardening unless they are defect fixes.
 
 Exit criteria:
 
@@ -231,6 +235,8 @@ Exit criteria:
 
 ### Phase 4: SAP DEV/Sandbox Integration
 
+Status: Active.
+
 Goal: validate real SAP integration only in non-production systems.
 
 Deliverables:
@@ -238,9 +244,51 @@ Deliverables:
 - DEV/Sandbox SAP endpoint and client configuration
 - SAP credential reference
 - `/sap/bc/soap/rfc` health check
+- Administrator-only `/sap-tool-io-test` for every Business Tool input/output contract
+- Administrator-only `GET /sap-health` status summary with a fixed safe SOAP/RFC ping path
+- Administrator-only `GET /sap-write-preflight` summary for write-intent Business Tool readiness
+- Administrator-only `POST /sap-write-validation` endpoint for explicitly acknowledged DEV/Sandbox write validation
+- Administrator-only `POST /sap-phase4-evidence/import` endpoint for reviewed external DEV/Sandbox validation evidence
+- Administrator-only `POST /sap-phase4-evidence/import-batch` endpoint for reviewed multi-Tool evidence batches
+- Administrator-only `GET /sap-phase4-handoff-report` endpoint for Phase 4 sign-off review
 - BAPI/RFC mapping validation
 - SAP `RETURN` normalization
 - commit behavior verification for write Tools
+
+Current evidence:
+
+- `GET /sap-health` exists as an administrator-only endpoint.
+- `/sap-tool-io-test` exists as an administrator-only mock IO endpoint covering all first-version ProcureFlow SAP Business Tools.
+- In mock mode, `/sap-health` reports `status = mock` and does not call SAP.
+- In real DEV/Sandbox mode with endpoint and credential bridge ready, `/sap-health` performs one fixed safe ping operation and reports `status = healthy`.
+- `/sap-health` does not return raw passwords, API keys, Authorization headers, raw XML, or arbitrary BAPI/RFC selectors.
+- `/admin` consumes the SAP health summary in the connection check panel.
+- `GET /sap-write-preflight` exists as an administrator-only endpoint and `/admin` shows write-intent Tool readiness without exposing mapped SAP function names.
+- `POST /sap-write-validation` exists as an administrator-only controlled execution path for approved write-intent Business Tools after preflight, acknowledgement, non-production, executor, and allowlist checks.
+- `POST /sap-phase4-evidence/import` exists as an administrator-only path for reviewed external DEV/Sandbox evidence and writes sanitized `IMPORT-...` records into Phase 4 readiness.
+- `POST /sap-phase4-evidence/import-batch` validates a whole reviewed evidence batch before saving, so unsafe or mismatched items reject the batch without partial evidence.
+- `/admin` exposes a Phase 4 evidence import form beside readiness so administrators can select a Business Tool, record a reviewed document/proposal number, bulk import remaining readiness gaps, and refresh readiness without exposing BAPI/RFC selectors.
+- `/admin` displays the evidence store as `Prisma 已就绪`, `内存模式`, or `Prisma 不可用` using the administrator-only health endpoint, so durable handoff readiness is visible without command-line inspection.
+- `GET /sap-phase4-handoff-report` exists as an administrator-only review artifact and `/admin` can show sign-off gates, evidence store persistence, Tool evidence ids, and remaining blockers.
+- `npm run phase4:configure:sap-real-ready` configures and activates a DEV/Sandbox target through the backend API, then verifies real executor preflight without accepting plaintext SAP passwords.
+- `npm run phase4:status:audit` runs all safe Tool IO checks and summarizes health, read preflight, smoke options, write preflight, readiness, and handoff gates for daily Phase 4 diagnostics.
+- `npm run phase4:evidence:template` generates an active system/client evidence worksheet with `templateOnly` safeguards so reviewers cannot accidentally import placeholder evidence.
+- `npm run phase4:mapping:audit` generates an internal SAP Basis/developer mapping artifact with function allowlist suggestions, commit checks, simulation checks, and payment-boundary checks.
+- `npm run phase4:handoff:pack` generates a complete Phase 4 review package with handoff report, status audit, mapping audit, evidence worksheet, and manifest.
+- `npm run phase4:real-smoke:read` executes only approved non-commit real read/simulation Tools after real-ready preflight and healthy SAP ping.
+- `npm run phase4:tool-inputs:export` generates safe editable sample input files for every first-version Business Tool under `docs/sap/phase4-tool-inputs/`.
+- `npm run phase4:tool-io:samples` verifies every exported sample input against `/sap-tool-io-test` and can write a sanitized JSON/Markdown report for reviewers.
+- The current seven exported samples pass the local mock IO contract (`7/7`); PO samples include delivery date and IV samples include PO item, quantity, and unit.
+- `npm run phase4:completion:audit` performs a requirement-by-requirement Phase 4 closure audit and stays `not-complete` until real DEV/Sandbox evidence, durable storage, real executor readiness, and handoff gates all pass.
+- `GET /sap-evidence-store-health` and `npm run phase4:evidence-store:check` verify that durable evidence storage is actually reachable instead of trusting the configured driver name alone.
+- Local Phase 4 persistence has been verified with PostgreSQL 16 and Prisma: a Tool smoke evidence record remained queryable after an API process restart, and normal `npm run dev:api` startup retained `driver = prisma`, `persistent = true`, and `schemaReady = true` through ignored local environment configuration.
+- Platform SAP/LLM configuration now has a dedicated `PLATFORM_CONFIG_STORE` boundary. Prisma-backed DEV/Sandbox deployments restore the active system, provider, model, endpoint metadata, and secret references after API restart without storing plaintext credentials.
+- `npm run phase4:real-write:validate` executes one explicit write-intent Business Tool only after reviewed input, acknowledgement, non-production checks, allowlist checks, and clean write preflight.
+- `sap-rfc.client.ts` parses SAP business `RETURN`, commits only after business success, and does not commit after `E` or `A`.
+- `sap-rfc.client.ts` fails closed on HTTP 200 SOAP Faults, missing business response envelopes, and transport failures; these paths never trigger commit or leak endpoint/credential details.
+- The internal mapping baseline now includes PO header/item change indicators and delivery schedule, GR posting/document dates plus PO item/movement indicators, and IV PO item/amount/quantity/unit references. SAP Basis must still validate these structures against each S/4HANA 1709/2021 system.
+- Real SAP preflight and executor creation reject reserved `example` endpoints and `mock-secret` credential references, so checked-in placeholders cannot be mistaken for DEV/Sandbox readiness.
+- Commit `RETURN` errors and commit HTTP/SOAP failures are converted into readable Tool failures that require manual SAP verification before retry.
 
 Exit criteria:
 

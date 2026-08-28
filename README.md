@@ -50,12 +50,12 @@ The screenshots below are prototype and design-reference assets. They show the i
 Phase 0: PRD / architecture / prototype baseline -> Done
 Phase 1: Platform Mock API -> Done
 Phase 2: ProcureFlow Mock Flow -> Done
-Phase 3: Web Portal Implementation -> In Progress
-Phase 4: SAP DEV/Sandbox Integration -> Planned
+Phase 3: Web Portal Implementation -> Done
+Phase 4: SAP DEV/Sandbox Integration -> Active
 Phase 5: Governance / CI/CD / Deployment -> Planned
 ```
 
-The current implementation is mock-first. Payment remains proposal/status only and does not perform real payment execution.
+The current implementation has completed the mock-first Web portal and role-gated admin experience. Phase 4 focuses on DEV/Sandbox SAP BAPI/RFC validation through Business Tools. Payment remains proposal/status only and does not perform real payment execution.
 
 ## Tech Stack
 

@@ -9,17 +9,20 @@ import {
   Edit3,
   FileCheck2,
   FileText,
+  LoaderCircle,
   PackageCheck,
   ReceiptText,
+  RotateCcw,
   Save,
   ShieldCheck,
   Sparkles,
   WalletCards
 } from "lucide-react";
 import type { ProcureFlowProcess, ProcureFlowStageName, ProcureFlowStatus } from "@sap-agents/shared";
+import type { WorkbenchPanel, WorkbenchPrimaryAction } from "../lib/procure-flow-workbench-state";
 import {
   getAiInsight,
-  getCurrentTool,
+  getBusinessErrorSummary,
   getDocumentNumber,
   getProcessCompletion,
   getStageDraftFields,
@@ -36,7 +39,7 @@ const stageIcons: Record<ProcureFlowStageName, ComponentType<{ size?: number }>>
 };
 
 export function StatusBadge({ status }: { status: ProcureFlowStatus | string }) {
-  return <span className={`status-badge status-${status.toLowerCase()}`}>{status}</span>;
+  return <span className={`status-badge status-${status.toLowerCase()}`}>{statusLabel(status)}</span>;
 }
 
 export function StageTimeline({ process }: { process: ProcureFlowProcess }) {
@@ -50,8 +53,8 @@ export function StageTimeline({ process }: { process: ProcureFlowProcess }) {
             <div className="stage-icon">
               <Icon size={18} />
             </div>
-            <span>{stage}</span>
-            <small>{stageMeta[stage].label}</small>
+            <span>{stageMeta[stage].label}</span>
+            <small>{stageStepLabel[stage]}</small>
             <StatusBadge status={status} />
           </div>
         );
@@ -66,17 +69,17 @@ export function AiInsightPanel({ process }: { process: ProcureFlowProcess }) {
     <section className="ai-insight-panel">
       <div className="panel-heading">
         <Sparkles size={18} />
-        <span>AI 当前参与</span>
+        <span>智能协同进展</span>
       </div>
       <div className="ai-insight-grid">
         <div>
-          <span>AI 已完成</span>
+          <span>已完成</span>
           {insight.completed.map((item) => (
             <p key={item}>{item}</p>
           ))}
         </div>
         <div>
-          <span>待用户处理</span>
+          <span>需要你处理</span>
           {insight.waitingForUser.map((item) => (
             <p key={item}>{item}</p>
           ))}
@@ -91,35 +94,36 @@ export function AiInsightPanel({ process }: { process: ProcureFlowProcess }) {
 }
 
 export function ProcessMetrics({ process }: { process: ProcureFlowProcess }) {
-  const sapSystem = process.context.sapSystem as { systemKey?: string; client?: string; useMockTools?: boolean } | undefined;
-  const llm = process.context.llmProvider as { modelName?: string } | undefined;
+  const current = process.stages[process.currentStage];
+  const documentCount = procureFlowStages.filter((stage) => process.stages[stage]?.sapResult?.documentNumber).length;
+  const insight = getAiInsight(process);
   return (
     <div className="status-grid">
       <div className="status-card">
         <span>当前阶段</span>
-        <strong>{process.currentStage}</strong>
+        <strong>{stageMeta[process.currentStage].label}</strong>
       </div>
       <div className="status-card">
         <span>流程状态</span>
-        <strong>{process.currentStatus}</strong>
+        <strong>{statusLabel(process.currentStatus)}</strong>
       </div>
       <div className="status-card">
         <span>完成度</span>
         <strong>{getProcessCompletion(process)}%</strong>
       </div>
       <div className="status-card">
-        <span>SAP 系统</span>
-        <strong>{sapSystem?.systemKey ?? "s4-dev-300"}</strong>
-        <small>Client {sapSystem?.client ?? "300"} / Mock {sapSystem?.useMockTools === false ? "Off" : "On"}</small>
+        <span>待补充字段</span>
+        <strong>{current?.missingFields.length ?? 0}</strong>
+        <small>保存后重新检查</small>
       </div>
       <div className="status-card">
-        <span>LLM Provider</span>
-        <strong>{llm?.modelName ?? "openai-compatible-model"}</strong>
-        <small>API key 仅显示 secret ref</small>
+        <span>业务结果</span>
+        <strong>{documentCount} 项</strong>
+        <small>已生成并记录的业务单据</small>
       </div>
       <div className="status-card">
-        <span>当前 Tool</span>
-        <strong>{getCurrentTool(process)}</strong>
+        <span>下一步</span>
+        <strong>{insight.nextAction}</strong>
       </div>
     </div>
   );
@@ -144,6 +148,166 @@ function DocumentCard({ stage, title, number }: { stage: ProcureFlowStageName; t
       <Icon size={18} />
       <span>{title}</span>
       <strong>{number ?? "待生成"}</strong>
+    </div>
+  );
+}
+
+export function BusinessStagePanel({
+  panel,
+  process,
+  draft,
+  busy,
+  primaryAction,
+  showTechnicalDetails = false,
+  onDraftChange,
+  onSave,
+  onPrimaryAction
+}: {
+  panel: WorkbenchPanel;
+  process: ProcureFlowProcess;
+  draft: Record<string, unknown>;
+  busy?: boolean;
+  primaryAction: WorkbenchPrimaryAction;
+  showTechnicalDetails?: boolean;
+  onDraftChange: (fields: Record<string, unknown>) => void;
+  onSave: () => void;
+  onPrimaryAction: () => void;
+}) {
+  const stage = process.stages[process.currentStage];
+  const draftDirty = JSON.stringify(draft) !== JSON.stringify(stage?.input ?? {});
+  const primaryDisabled = busy || panel === "running" || (panel === "draft" && draftDirty);
+
+  return (
+    <aside className="decision-panel business-stage-panel" aria-label={`${stageMeta[process.currentStage].label}业务工作区`}>
+      <div className="panel-heading">
+        <ShieldCheck size={18} />
+        <span>{stageMeta[process.currentStage].label}业务处理</span>
+      </div>
+
+      {panel === "draft" ? (
+        <ControlledStageDraftEditor
+          process={process}
+          draft={draft}
+          dirty={draftDirty}
+          busy={busy}
+          onChange={onDraftChange}
+          onSave={onSave}
+        />
+      ) : null}
+
+      {panel === "confirm" ? (
+        <div className="confirm-box warning-box">
+          <AlertTriangle size={18} />
+          <h2>请确认业务影响</h2>
+          <p>{businessImpactByStage[process.currentStage]}</p>
+          <BusinessPreview process={process} input={stage?.confirmation?.preview ?? stage?.input ?? {}} />
+          <p className="confirmation-safety-note">
+            草稿如有变化，需要重新检查后再确认。
+          </p>
+        </div>
+      ) : null}
+
+      {panel === "running" ? (
+        <div className="confirm-box running-box" aria-live="polite">
+          <LoaderCircle className="spin-icon" size={19} />
+          <h2>正在处理</h2>
+          <p>业务操作已经提交，请勿重复操作。结果返回后页面会显示业务单据与下一步。</p>
+        </div>
+      ) : null}
+
+      {panel === "result" ? <BusinessResultCard process={process} /> : null}
+
+      {panel === "error" ? (
+        <div className="confirm-box error-box">
+          <RotateCcw size={18} />
+          <h2>当前阶段未完成</h2>
+          <p>{getBusinessErrorSummary(process)}</p>
+        </div>
+      ) : null}
+
+      <div className="stage-primary-action">
+        <button className="primary-action" onClick={onPrimaryAction} disabled={primaryDisabled}>
+          {busy ? "处理中" : primaryAction.label}
+          {panel === "running" ? <LoaderCircle size={16} /> : <ArrowRight size={16} />}
+        </button>
+        {panel === "draft" && draftDirty ? <small>请先保存草稿，再检查业务信息。</small> : null}
+        {process.currentStage === "PAYMENT" ? <small>付款阶段仅生成建议并跟踪状态，付款由财务流程继续处理。</small> : null}
+      </div>
+
+      {showTechnicalDetails ? <TechnicalDetailToggle process={process} /> : null}
+    </aside>
+  );
+}
+
+function ControlledStageDraftEditor({
+  process,
+  draft,
+  dirty,
+  busy,
+  onChange,
+  onSave
+}: {
+  process: ProcureFlowProcess;
+  draft: Record<string, unknown>;
+  dirty: boolean;
+  busy?: boolean;
+  onChange: (fields: Record<string, unknown>) => void;
+  onSave: () => void;
+}) {
+  const fields = getStageDraftFields(process.currentStage);
+
+  return (
+    <div className="business-draft-card">
+      <div className="business-card-head">
+        <div>
+          <span className="small-label">业务草稿</span>
+          <strong>{stageMeta[process.currentStage].label}</strong>
+        </div>
+        <span className={`draft-save-state ${dirty ? "dirty" : "saved"}`}>{dirty ? "有未保存修改" : "已保存"}</span>
+      </div>
+      <div className="draft-field-list">
+        {fields.map((field) => (
+          <label className="draft-field-row" key={field.key}>
+            <span>
+              <strong>{field.label}</strong>
+              <small>{field.helper}</small>
+            </span>
+            <input
+              value={stringifyValue(draft[field.key])}
+              type={field.kind === "number" || field.kind === "money" ? "number" : field.kind === "date" ? "date" : "text"}
+              onChange={(event) =>
+                onChange({
+                  [field.key]:
+                    field.kind === "number" || field.kind === "money"
+                      ? event.target.value === "" ? "" : Number(event.target.value)
+                      : event.target.value
+                })
+              }
+            />
+          </label>
+        ))}
+      </div>
+      <div className="risk-note">
+        <AlertTriangle size={15} />
+        <span>{businessImpactByStage[process.currentStage]}</span>
+      </div>
+      <button className="secondary-action draft-save-action" onClick={onSave} disabled={!dirty || busy}>
+        <Save size={15} />
+        保存草稿
+      </button>
+    </div>
+  );
+}
+
+function BusinessPreview({ process, input }: { process: ProcureFlowProcess; input: Record<string, unknown> }) {
+  return (
+    <div className="business-preview-list">
+      {getStageDraftFields(process.currentStage).map((field) => (
+        <div className="result-line" key={field.key}>
+          <span>{field.label}</span>
+          <strong>{stringifyValue(input[field.key]) || "未提供"}{field.unit ? ` ${field.unit}` : ""}</strong>
+        </div>
+      ))}
     </div>
   );
 }
@@ -184,7 +348,7 @@ export function ConfirmationPanel({
         <div className="confirm-box">
           <CheckCircle2 size={18} />
           <h2>当前阶段已完成</h2>
-          <p>可以继续推进到下一业务阶段，或查看 SAP 结果摘要。</p>
+          <p>可以继续推进到下一业务阶段，或查看业务处理结果。</p>
           <div className="button-row">
             <button className="primary-action" onClick={onAdvance} disabled={busy || process.currentStage === "PAYMENT"}>
               {process.currentStage === "PAYMENT" ? "流程已到付款建议" : "推进下一阶段"}
@@ -198,8 +362,8 @@ export function ConfirmationPanel({
       ) : (
         <div className="confirm-box muted-box">
           <Clock3 size={18} />
-          <h2>等待 Agent 补全</h2>
-          <p>当前节点仍在字段抽取、校验或运行中。缺字段时请通过对话补充。</p>
+          <h2>等待补充信息</h2>
+          <p>当前阶段仍在理解需求或检查信息。缺少内容时，请在左侧对话中补充。</p>
         </div>
       )}
       <BusinessResultCard process={process} />
@@ -252,7 +416,7 @@ function StageDraftEditor({
       <div className="business-card-head">
         <div>
           <span className="small-label">业务草稿</span>
-          <strong>{stageMeta[process.currentStage].label} / {stage?.selectedTool ?? "等待字段补全"}</strong>
+          <strong>{stageMeta[process.currentStage].label}</strong>
         </div>
         {!editing ? (
           <button className="secondary-action small" onClick={() => setEditing(true)}>
@@ -301,13 +465,14 @@ function StageDraftEditor({
 
 export function BusinessResultCard({ process }: { process: ProcureFlowProcess }) {
   const stage = process.stages[process.currentStage];
-  const messages = stage?.sapResult?.messages ?? [];
-  const latestMessage = messages[0]?.message ?? "等待业务执行结果";
+  const latestMessage = stage?.sapResult?.success
+    ? businessSuccessByStage[process.currentStage]
+    : "等待业务执行结果";
   return (
-    <div className="business-result-card">
+    <div className="business-result-card" aria-live="polite">
       <div className="panel-heading">
         <CheckCircle2 size={18} />
-        <span>SAP 业务结果</span>
+        <span>业务处理结果</span>
       </div>
       <div className="result-line">
         <span>单据/结果号</span>
@@ -359,7 +524,7 @@ const businessImpactByStage: Record<ProcureFlowStageName, string> = {
   PO: "请确认供应商、价格和付款条件，避免采购订单价格或交期偏差。",
   GR: "收货会影响库存，请确认实收数量、库位和批次信息。",
   IV: "发票校验会影响应付，请确认金额、税额和三单匹配差异。",
-  PAYMENT: "这里只生成付款建议和状态跟踪，不执行真实付款。"
+  PAYMENT: "这里只生成付款建议并跟踪状态，付款由财务流程继续处理。"
 };
 
 const resultGuidanceByStage: Record<ProcureFlowStageName, string> = {
@@ -368,4 +533,37 @@ const resultGuidanceByStage: Record<ProcureFlowStageName, string> = {
   GR: "下一步可进行发票校验和三单匹配。",
   IV: "下一步可生成付款建议并跟踪状态。",
   PAYMENT: "付款建议已生成，后续由财务流程确认和跟踪。"
+};
+
+const businessSuccessByStage: Record<ProcureFlowStageName, string> = {
+  PR: "采购申请已创建并记录",
+  PO: "采购订单已创建并记录",
+  GR: "收货结果已记录，库存影响可追踪",
+  IV: "发票校验已完成，差异结果已记录",
+  PAYMENT: "付款建议已生成，可继续跟踪状态"
+};
+
+function statusLabel(status: string) {
+  const labels: Record<string, string> = {
+    Draft: "草稿",
+    NeedsInput: "待补充",
+    NeedsConfirmation: "待我确认",
+    InProgress: "处理中",
+    Completed: "已完成",
+    Collecting: "待补充",
+    Checking: "校验中",
+    WaitingUser: "待我确认",
+    Running: "处理中",
+    Done: "本阶段完成",
+    Error: "需要处理"
+  };
+  return labels[status] ?? status;
+}
+
+const stageStepLabel: Record<ProcureFlowStageName, string> = {
+  PR: "第 1 步",
+  PO: "第 2 步",
+  GR: "第 3 步",
+  IV: "第 4 步",
+  PAYMENT: "第 5 步"
 };
